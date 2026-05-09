@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>5분 셋업 — Startup Radar</title>
+<link rel="stylesheet" href="assets/style.css" />
+<style>
+  body { background: var(--bg-2); }
+  .wiz { max-width: 760px; margin: 48px auto; padding: 0 24px 80px; }
+  .progress { display: flex; gap: 6px; margin-bottom: 28px; }
+  .progress span { flex: 1; height: 4px; background: var(--line); border-radius: 2px; transition: background 0.3s; }
+  .progress span.done { background: var(--accent); }
+  .progress span.active { background: var(--accent); opacity: 0.55; }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .step h2 { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -0.025em; line-height: 1.15; margin: 0 0 8px; }
+  .step .lede { color: var(--ink-3); font-size: 16px; margin: 0 0 32px; }
+
+  .panel {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+  }
+
+  .guide {
+    background: var(--accent-soft);
+    border: 1px solid rgba(10,92,255,0.20);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--accent-ink);
+  }
+  .guide strong { display: block; margin-bottom: 4px; }
+  .guide ol { margin: 6px 0 0; padding-left: 20px; }
+  .guide li { margin: 3px 0; }
+  .guide a { color: var(--accent-ink); text-decoration: underline; }
+  .guide code { background: #fff; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-row { display: flex; flex-direction: column; gap: 6px; }
+  .form-row.full { grid-column: 1 / -1; }
+  .form-row label { font-size: 12px; color: var(--mute); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .form-row input, .form-row select, .form-row textarea {
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14.5px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(10,92,255,0.10);
+  }
+
+  .actions {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-top: 24px; flex-wrap: wrap;
+  }
+  .skip {
+    color: var(--mute); font-size: 13px; cursor: pointer; text-decoration: underline;
+    background: transparent; border: 0; padding: 0;
+  }
+  .skip:hover { color: var(--ink); }
+
+  .right-stack { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff;
+    padding: 10px 18px; border-radius: 999px;
+    font-weight: 500; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.20);
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none; z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+
+  .channel-summary {
+    display: inline-flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+  }
+  .ch-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+  }
+  .ch-on  { background: var(--accent-soft); color: var(--accent-ink); }
+  .ch-off { background: var(--bg-3); color: var(--mute); }
+
+  .done-card {
+    text-align: center; padding: 48px 28px;
+    background: linear-gradient(180deg, rgba(14,159,110,0.06), transparent);
+    border: 1px solid rgba(14,159,110,0.30);
+    border-radius: var(--radius-lg);
+  }
+  .done-card .check {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--good); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px; font-size: 36px; font-weight: 700;
+    box-shadow: 0 12px 32px rgba(14,159,110,0.25);
+  }
+
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .actions { flex-direction: column-reverse; align-items: stretch; }
+    .actions .btn, .actions .right-stack { width: 100%; }
+    .right-stack { flex-direction: column; }
+    .right-stack .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">●</span><span>Startup Radar</span></a>
+    <span style="font-size:13px;color:var(--mute)">셋업 중 · 5분 소요</span>
+  </div>
+</header>
+
+<div class="wiz">
+  <div class="progress">
+    <span class="active" data-i="0"></span>
+    <span data-i="1"></span>
+    <span data-i="2"></span>
+    <span data-i="3"></span>
+    <span data-i="4"></span>
+  </div>
+
+  <!-- STEP 0: WELCOME -->
+  <section class="step active" data-step="0">
+    <span class="kicker">Step 1 of 5</span>
+    <h2>👋 결제 완료, 환영합니다.<br/>마지막 5분만 투자하면 끝.</h2>
+    <p class="lede">매일 09시에 나에게 맞는 정책자금 공고를 이메일·텔레그램으로 받는 자동 알림을 켭니다. 4단계만 채우면 내일 아침 첫 알림이 갑니다.</p>
+
+    <div class="panel">
+      <h3 style="font-size:16px;margin-bottom:8px">앞으로 일어날 일</h3>
+      <ol style="color:var(--ink-3);font-size:14.5px;padding-left:20px;line-height:1.9">
+        <li><strong>1단계 — 내 프로필</strong> · 분야·단계·지역·1줄 아이템 (1분)</li>
+        <li><strong>2단계 — 이메일 연결</strong> · 받을 메일 주소만 입력 (10초)</li>
+        <li><strong>3단계 — 텔레그램 연결</strong> · 봇 추가 (2분, 선택)</li>
+        <li><strong>4단계 — 자동실행 켜기</strong> · 매일 09시 자동 발송 (클릭 1번)</li>
+      </ol>
+    </div>
+
+    <div class="actions">
+      <a href="index.html" class="skip">← 나중에 하기</a>
+      <button class="btn btn-primary" onclick="goto(1)">시작하기 →</button>
+    </div>
+  </section>
+
+  <!-- STEP 1: PROFILE -->
+  <section class="step" data-step="1">
+    <span class="kicker">Step 2 of 5</span>
+    <h2>1단계 · 내 프로필</h2>
+    <p class="lede">이 정보로 매일 공고를 0~100점으로 점수화합니다. 언제든 수정 가능.</p>
+
+    <div class="panel">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>이름 / 닉네임</label>
+          <input type="text" data-key="name" placeholder="예: 김대욱" />
+        </div>
+        <div class="form-row">
+          <label>창업 단계</label>
+          <select data-key="stage">
+            <option value="pre">예비창업자 (사업자등록 X)</option>
+            <option value="0to3">창업 3년 이내</option>
+            <option value="3to7">창업 3~7년차</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>창업 분야</label>
+          <select data-key="domain">
+            <option value="ai">AI / SaaS</option>
+            <option value="bio">바이오 / 헬스</option>
+            <option value="hw">하드웨어 / 시제품</option>
+            <option value="content">콘텐츠 / 미디어</option>
+            <option value="esg">ESG / 친환경</option>
+            <option value="edu">에듀테크</option>
+            <option value="fintech">핀테크</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>지역</label>
+          <select data-key="region">
+            <option value="seoul">서울</option>
+            <option value="gg">경기/인천</option>
+            <option value="meta">대전/세종/충청</option>
+            <option value="ho">광주/전라</option>
+            <option value="yeong">대구/경북</option>
+            <option value="bs">부산/울산/경남</option>
+            <option value="gangwon">강원</option>
+            <option value="jeju">제주</option>
+          </select>
+        </div>
+        <div class="form-row full">
+          <label>1줄 아이템</label>
+          <input type="text" data-key="oneliner" placeholder="예: 제조업 중간관리자를 위한 LLM 기반 일정 자동화 SaaS" />
+        </div>
+        <div class="form-row full">
+          <label>핵심 키워드 (쉼표로 구분, 최대 10개)</label>
+          <input type="text" data-key="keywords" placeholder="LLM, 제조, 일정관리, B2B, 워크플로우" />
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="skip" onclick="goto(0)">← 이전</button>
+      <button class="btn btn-primary" onclick="saveAndNext(2)">다음 →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: EMAIL -->
+  <section class="step" data-step="2">
+    <span class="kicker">Step 3 of 5</span>
+    <h2>2단계 · 이메일 연결</h2>
+    <p class="lede">매일 09시(KST) 새 공고를 메일로 받습니다. 텔레그램만 쓸 거라면 건너뛰어도 OK.</p>
+
+    <div class="panel">
+      <div class="form-grid">
+        <div class="form-row full">
+          <label>받을 이메일 주소</label>
+          <input type="email" data-key="email" placeholder="only4wook@gmail.com" />
+        </div>
+        <div class="form-row">
+          <label>발송 시각</label>
+          <select data-key="hour">
+            <option value="7">07:00</option>
+            <option value="8">08:00</option>
+            <option value="9" selected>09:00</option>
+            <option value="20">20:00</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>최소 점수 (이상만 알림)</label>
+          <select data-key="threshold">
+            <option value="0">전체 (0점 이상)</option>
+            <option value="50" selected>50점 이상만</option>
+            <option value="70">70점 이상만</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="guide" style="margin-top:18px">
+        <strong>🔒 발송용 SMTP는 운영 환경에서 자동으로 처리됩니다.</strong>
+        Vercel + Resend 가 연결되면 이 메일 주소로 자동 발송이 시작됩니다. 여기서는 받을 주소만 정하면 됩니다.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="skip" onclick="goto(1)">← 이전</button>
+      <div class="right-stack">
+        <button class="skip" onclick="skipEmail()">이메일 건너뛰기</button>
+        <button class="btn btn-primary" onclick="saveAndNext(3)">다음 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: TELEGRAM -->
+  <section class="step" data-step="3">
+    <span class="kicker">Step 4 of 5</span>
+    <h2>3단계 · 텔레그램 연결 <span style="font-size:14px;color:var(--mute);font-weight:400">(선택)</span></h2>
+    <p class="lede">메신저로도 받고 싶다면 2분만 더. 건너뛰어도 이메일은 정상 발송됩니다.</p>
+
+    <div class="panel">
+      <div class="guide">
+        <strong>📌 텔레그램 봇 추가 (한 번만)</strong>
+        <ol>
+          <li>텔레그램에서 <a href="https://t.me/BotFather" target="_blank">@BotFather</a> 검색 → 시작</li>
+          <li><code>/newbot</code> → 봇 이름 입력 → 받은 토큰 복사</li>
+          <li><a href="https://t.me/getmyid_bot" target="_blank">@getmyid_bot</a> 으로 본인 chat_id 확인</li>
+        </ol>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row full">
+          <label>봇 토큰 (BotFather가 준 것)</label>
+          <input type="text" data-key="tg_token" placeholder="1234567890:ABC-DEF1234ghIkl-zyx57W2v1u123ew11" />
+        </div>
+        <div class="form-row full">
+          <label>본인 chat_id (숫자)</label>
+          <input type="text" data-key="tg_chat" placeholder="예: 123456789" />
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="skip" onclick="goto(2)">← 이전</button>
+      <div class="right-stack">
+        <button class="skip" onclick="skipTelegram()">텔레그램 건너뛰기</button>
+        <button class="btn btn-primary" onclick="saveAndNext(4)">다음 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: AUTORUN -->
+  <section class="step" data-step="4">
+    <span class="kicker">Step 5 of 5</span>
+    <h2>4단계 · 자동실행 켜기</h2>
+    <p class="lede">서버에서 매일 설정한 시각에 자동 실행됩니다. 본인 노트북이 꺼져 있어도 메일이 갑니다.</p>
+
+    <div class="panel">
+      <h3 style="font-size:16px;margin-bottom:6px">현재 설정 요약</h3>
+      <div id="summaryBox" style="font-size:14px;color:var(--ink-3);line-height:1.9"></div>
+      <div class="channel-summary" id="channelSummary"></div>
+
+      <div class="actions" style="margin-top:24px">
+        <button class="skip" onclick="goto(3)">← 이전</button>
+        <button class="btn btn-primary" onclick="finish()">⏰ 자동실행 켜고 가채점 시작 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: DONE -->
+  <section class="step" data-step="5">
+    <div class="done-card">
+      <div class="check">✓</div>
+      <h2 style="font-size:32px">셋업 완료!</h2>
+      <p class="lede" style="margin-top:14px;font-size:17px;color:var(--ink-3)">
+        <strong style="color:var(--ink)">내일 09:00 부터 매일 자동으로 알림이 갑니다.</strong><br/>
+        지금은 가채점 화면에서 사업계획서를 점검해 보세요.
+      </p>
+      <div id="finalSummary" class="channel-summary" style="justify-content:center;margin-top:20px"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:28px;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="app/">🎯 가채점 시작 →</a>
+        <a class="btn btn-ghost" href="index.html">홈으로</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let cur = 0;
+function goto(i) {
+  cur = i;
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.step[data-step="${i}"]`).classList.add('active');
+  document.querySelectorAll('.progress span').forEach(s => {
+    const n = parseInt(s.dataset.i);
+    s.classList.remove('active', 'done');
+    if (n < i) s.classList.add('done');
+    else if (n === i) s.classList.add('active');
+  });
+  if (i === 4) renderSummary();
+  if (i === 5) renderFinalSummary();
+  window.scrollTo(0, 0);
+}
+
+function load() {
+  const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+  document.querySelectorAll('[data-key]').forEach(el => {
+    if (p[el.dataset.key] !== undefined) el.value = p[el.dataset.key];
+  });
+}
+function collect() {
+  const v = {};
+  document.querySelectorAll('[data-key]').forEach(el => v[el.dataset.key] = el.value);
+  return v;
+}
+function save() {
+  localStorage.setItem('sr_profile', JSON.stringify(collect()));
+}
+function saveAndNext(i) {
+  save();
+  toast('✓ 입력되었습니다');
+  goto(i);
+}
+function skipEmail() {
+  const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+  p.email = ''; p.email_skipped = true;
+  localStorage.setItem('sr_profile', JSON.stringify(p));
+  toast('이메일 건너뜀 — 텔레그램만 받습니다');
+  goto(3);
+}
+function skipTelegram() {
+  const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+  p.tg_token = ''; p.tg_chat = ''; p.tg_skipped = true;
+  localStorage.setItem('sr_profile', JSON.stringify(p));
+  toast('텔레그램 건너뜀 — 이메일만 받습니다');
+  goto(4);
+}
+function renderSummary() {
+  const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+  const stageMap = { pre:'예비창업자', '0to3':'창업 3년 이내', '3to7':'창업 3~7년차' };
+  const domainMap = { ai:'AI/SaaS', bio:'바이오/헬스', hw:'하드웨어', content:'콘텐츠', esg:'ESG', edu:'에듀테크', fintech:'핀테크' };
+  document.getElementById('summaryBox').innerHTML = `
+    <div><strong>이름:</strong> ${esc(p.name || '-')}</div>
+    <div><strong>단계:</strong> ${stageMap[p.stage] || p.stage || '-'}</div>
+    <div><strong>분야:</strong> ${domainMap[p.domain] || p.domain || '-'}</div>
+    <div><strong>1줄 아이템:</strong> ${esc(p.oneliner || '-')}</div>
+    <div><strong>키워드:</strong> ${esc(p.keywords || '-')}</div>
+    <div><strong>발송 시각:</strong> ${(p.hour || '9').toString().padStart(2,'0')}:00 (KST)</div>
+    <div><strong>최소 점수:</strong> ${p.threshold || 50}점 이상만</div>
+  `;
+  const eOn = p.email && !p.email_skipped;
+  const tOn = p.tg_token && p.tg_chat && !p.tg_skipped;
+  document.getElementById('channelSummary').innerHTML = [
+    `<span class="ch-pill ${eOn?'ch-on':'ch-off'}">${eOn?'✓':'×'} 이메일 ${eOn?p.email:'미설정'}</span>`,
+    `<span class="ch-pill ${tOn?'ch-on':'ch-off'}">${tOn?'✓':'×'} 텔레그램</span>`,
+  ].join('');
+}
+function renderFinalSummary() {
+  const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+  const eOn = p.email && !p.email_skipped;
+  const tOn = p.tg_token && p.tg_chat && !p.tg_skipped;
+  document.getElementById('finalSummary').innerHTML = [
+    `<span class="ch-pill ${eOn?'ch-on':'ch-off'}">${eOn?'✓':'×'} 이메일</span>`,
+    `<span class="ch-pill ${tOn?'ch-on':'ch-off'}">${tOn?'✓':'×'} 텔레그램</span>`,
+    `<span class="ch-pill ch-on">✓ 매일 ${(p.hour||9).toString().padStart(2,'0')}:00 자동발송</span>`,
+  ].join('');
+}
+function finish() {
+  save();
+  const p = JSON.parse(localStorage.getItem('sr_profile') || '{}');
+  p.onboarded = true;
+  p.onboarded_at = new Date().toISOString();
+  localStorage.setItem('sr_profile', JSON.stringify(p));
+  goto(5);
+}
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let toastTm = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTm);
+  toastTm = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+load();
+// 결제 직후 진입 시 환영 단계부터, 아니면 마지막 위치 복원
+const params = new URLSearchParams(location.search);
+if (params.get('from') === 'pay') goto(0);
+</script>
+</body>
+</html>
