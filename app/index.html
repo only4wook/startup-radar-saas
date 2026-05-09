@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>가채점 — Startup Radar</title>
+<link rel="stylesheet" href="../assets/style.css" />
+<style>
+  body { background: var(--bg-2); }
+  .app-shell { max-width: 1200px; margin: 32px auto; padding: 0 24px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: start; }
+  .app-card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; }
+  .app-card h2 { font-size: 20px; }
+  .app-card p.help { color: var(--mute); font-size: 13px; margin-top: 4px; }
+
+  textarea.big {
+    width: 100%; min-height: 360px;
+    background: var(--bg-2);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px; font-size: 14.5px; font-family: inherit; line-height: 1.7;
+    resize: vertical; margin-top: 14px;
+  }
+  textarea.big:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,92,255,0.10); }
+
+  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .toolbar-row .stat { font-size: 12px; color: var(--mute); margin-left: auto; }
+
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--mute); margin: 10px 0 6px; }
+  .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .legend .dot.plus { background: rgba(14,159,110,0.4); }
+  .legend .dot.minus { background: rgba(220,38,38,0.4); }
+
+  .hl {
+    background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px;
+    font-size: 14px; line-height: 1.7; min-height: 80px; max-height: 280px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .hl mark.plus  { background: rgba(14,159,110,0.20); color: #064e3b; padding: 1px 3px; border-radius: 3px; border-bottom: 2px solid var(--good); }
+  .hl mark.minus { background: rgba(220,38,38,0.20); color: #7f1d1d; padding: 1px 3px; border-radius: 3px; border-bottom: 2px solid var(--bad); }
+
+  .score-hero { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; text-align: center; }
+  .score-big { font-size: 64px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; margin: 0; }
+  .score-big.pass { color: var(--good); }
+  .score-big.near { color: var(--warn); }
+  .score-big.fail { color: var(--bad); }
+  .score-line { font-size: 13px; color: var(--mute); margin-top: 6px; }
+  .score-bar-wrap { margin-top: 18px; height: 8px; background: var(--line); border-radius: 4px; position: relative; overflow: visible; }
+  .score-bar { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--bad), var(--warn) 50%, var(--good)); border-radius: 4px; transition: width 0.3s ease; }
+  .score-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+
+  .axes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .axis { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .axis-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .axis-name { font-size: 13px; font-weight: 600; }
+  .axis-num { font-size: 16px; font-weight: 700; color: var(--good); }
+  .axis-num.weak { color: var(--bad); }
+  .axis-num.mid { color: var(--warn); }
+  .axis-bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .axis-bar-inner { height: 100%; background: var(--good); transition: width 0.3s ease; }
+  .axis.weak .axis-bar-inner { background: var(--bad); }
+  .axis.mid .axis-bar-inner { background: var(--warn); }
+
+  .personas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .persona { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; }
+  .persona .icon { font-size: 22px; }
+  .persona .name { font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .persona .num { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+  .recos { background: linear-gradient(180deg, rgba(10,92,255,0.05), transparent); border: 1px solid rgba(10,92,255,0.25); border-radius: 10px; padding: 14px; }
+  .recos h5 { font-size: 11px; color: var(--accent-ink); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .recos ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  .recos li { padding: 3px 0; color: var(--ink-2); }
+  .recos li.minus { color: var(--bad); }
+
+  .hits { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-height: 240px; overflow-y: auto; }
+  .hits h5 { font-size: 11px; color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .hit { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--line); }
+  .hit:last-child { border-bottom: 0; }
+  .hit-pts { flex-shrink: 0; min-width: 36px; text-align: center; font-weight: 700; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+  .hit-pts.plus { background: rgba(14,159,110,0.18); color: var(--good); }
+  .hit-pts.minus { background: rgba(220,38,38,0.18); color: var(--bad); }
+  .hit-text { flex: 1; }
+  .hit-snippet { color: var(--mute); font-size: 12px; font-family: var(--mono); margin-top: 2px; }
+
+  .top-bar {
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .access-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; background: var(--accent-soft); color: var(--accent-ink);
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .access-pill.expired { background: rgba(220,38,38,0.10); color: var(--bad); }
+
+  @media (max-width: 980px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .axes, .personas { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="../index.html" class="brand"><span class="brand-mark">●</span><span>Startup Radar</span></a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <span class="access-pill" id="accessPill">⏰ <span id="remaining">7일 남음</span></span>
+    <a href="#share" class="btn btn-sm btn-ghost" onclick="openShare();return false">👥 공유</a>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- LEFT: 입력 -->
+  <section class="app-card">
+    <h2>🎯 가채점</h2>
+    <p class="help">텍스트를 붙여넣으면 280ms마다 자동으로 다시 채점합니다.</p>
+
+    <textarea class="big" id="text" placeholder="예시) 본 사업은 제조업 중간관리자를 위한 LLM 기반 일정 자동화 SaaS 입니다. 특허 출원 1건, MVP 베타 사용자 30명, 30일 리텐션 62%, TAM 1.2조 SAM 4400억 SOM 280억. 경쟁사 5곳과 1줄 차별점. 12개월 마일스톤: 사용자 1000명 / 매출 1.2억. 인건비 50% 외주 25% 마케팅 15% 운영 10%. CTO 영입 1명 진행, 멘토 2인. 딥테크 트랙 해당."></textarea>
+
+    <div class="toolbar-row">
+      <button class="btn btn-sm btn-secondary" id="loadGood">✓ 합격 샘플</button>
+      <button class="btn btn-sm btn-secondary" id="loadBad">✗ 함정 샘플</button>
+      <button class="btn btn-sm btn-secondary" id="clear">비우기</button>
+      <span class="stat" id="charCount">0자</span>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot plus"></span>가점 표현</span>
+      <span><span class="dot minus"></span>감점 표현</span>
+    </div>
+    <div class="hl" id="hl"><span style="color:var(--mute)">텍스트를 입력하면 가점/감점 표현이 색깔로 강조됩니다.</span></div>
+
+    <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm btn-primary" id="previewMail">👁 메일 미리보기</button>
+      <button class="btn btn-sm btn-ghost" id="sendMail">📧 결과 메일로 받기</button>
+    </div>
+    <div id="mailResult" style="margin-top:10px;font-size:13px"></div>
+  </section>
+
+  <!-- RIGHT: 결과 -->
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <div class="score-hero">
+      <div class="score-big fail" id="scoreBig">0.0</div>
+      <div class="score-line" id="scoreLine">합격선 78점 · Δ −78.0</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar" id="scoreBar" style="width:0%"></div>
+        <div class="score-mark" style="left:78%"></div>
+      </div>
+    </div>
+
+    <div>
+      <h5 style="font-size:11px;color:var(--mute);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px">5개 평가축</h5>
+      <div class="axes" id="axes"></div>
+    </div>
+
+    <div>
+      <h5 style="font-size:11px;color:var(--mute);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px">평가자 4명 페르소나</h5>
+      <div class="personas" id="personas"></div>
+    </div>
+
+    <div class="recos">
+      <h5>🛠 합격선까지 — 우선 보완할 점</h5>
+      <ul id="recos"><li style="color:var(--mute)">텍스트를 입력하면 추천 액션이 표시됩니다.</li></ul>
+    </div>
+
+    <div class="hits" id="hits">
+      <h5>🔍 가점·감점 발견</h5>
+      <p style="color:var(--mute);font-size:13px;margin:0">아직 검출된 항목이 없습니다.</p>
+    </div>
+  </section>
+</div>
+
+<!-- 공유 모달 -->
+<div id="shareModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;align-items:center;justify-content:center;padding:24px" onclick="if(event.target===this)closeShare()">
+  <div style="background:#fff;border-radius:14px;padding:28px;max-width:480px;width:100%">
+    <h3 style="margin:0 0 6px">🎁 친구에게 베타 무료 패스 공유</h3>
+    <p style="font-size:13px;color:var(--mute);margin:0 0 18px">아래 링크로 들어오면 동일하게 ₩0 베타 액세스가 적용됩니다.</p>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="shareUrl" readonly style="flex:1;padding:12px;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:12px" />
+      <button class="btn btn-sm btn-primary" onclick="copyShareUrl()">복사</button>
+    </div>
+    <div style="text-align:center;margin-top:18px"><button class="btn btn-sm btn-ghost" onclick="closeShare()">닫기</button></div>
+  </div>
+</div>
+
+<!-- ====== Grader (브라우저 단독 실행 — 서버 없이 작동) ====== -->
+<script>
+// ====== 룰북 (grader.py 의 TS 포팅) ======
+const RULES = {
+  tech: { label: "기술성", max: 25,
+    plus: [
+      ["\\b특허\\b|청구항|등록특허", 4, "특허·청구항 명시"],
+      ["\\b논문\\b|SCI|학회|학술지", 3, "논문/학술 근거"],
+      ["TRL\\s*[1-9]|기술성숙도", 3, "TRL 명시"],
+      ["알고리즘|모델 구조|아키텍처", 2, "기술 아키텍처 설명"],
+      ["진입장벽|회피설계|독점기술", 4, "진입장벽 언급"],
+      ["오픈소스|github|깃허브", 2, "코드 공개/입증"],
+      ["\\b딥러닝\\b|\\b머신러닝\\b|LLM|RAG|파인튜닝", 2, "구체 기술 스택"],
+    ],
+    minus: [
+      ["AI를 활용한|AI 기반의?\\s*(?!.{0,30}(특허|논문|TRL))", -3, "‘AI를 활용한’ 모호 표현"],
+      ["세계 최초|업계 최초(?!.{0,40}(특허|TRL|논문))", -2, "근거 없는 ‘최초’ 주장"],
+      ["기술적으로 우수|차별화된 기술(?!.{0,40}(특허|논문|구조))", -2, "수식어만 있고 근거 부재"],
+    ],
+  },
+  market: { label: "시장성", max: 30,
+    plus: [
+      ["TAM[\\s:·]?\\s*[\\d,\\.]+|SAM[\\s:·]?\\s*[\\d,\\.]+|SOM[\\s:·]?\\s*[\\d,\\.]+", 5, "TAM/SAM/SOM 정량"],
+      ["MVP|베타|프로토타입", 3, "MVP/베타 존재"],
+      ["사용자\\s*\\d+|MAU|DAU|가입자\\s*\\d+", 4, "사용자 수치"],
+      ["리텐션|retention|재방문", 3, "리텐션 지표"],
+      ["CAC|LTV|ARPU|전환율", 3, "단위경제 지표"],
+      ["LOI|MOU|선주문|계약(?!직)", 4, "선주문/LOI"],
+      ["매출\\s*\\d|월\\s*\\d+\\s*만원|단가\\s*\\d", 3, "매출/단가 숫자"],
+      ["경쟁사.{0,40}(비교|차이|매트릭스)", 3, "경쟁사 비교 명시"],
+    ],
+    minus: [
+      ["경쟁사\\s*(없음|없습니다|없다)", -5, "‘경쟁사 없음’ — 시장 부재 자증"],
+      ["잘 될 것|반드시 성공|성공할 수밖에", -3, "근거 없는 확신"],
+      ["수요가 많다(?!.{0,40}(\\d|설문|인터뷰|%))", -3, "수요 근거 부재"],
+    ],
+  },
+  biz: { label: "사업화", max: 20,
+    plus: [
+      ["마일스톤|로드맵.{0,30}\\d+\\s*개월|\\d+\\s*개월\\s*내", 4, "마일스톤·기간 명시"],
+      ["BM|비즈니스 모델|수익모델", 3, "BM 명시"],
+      ["단가\\s*\\d|구독료|월\\s*\\d+|건당\\s*\\d", 3, "가격 정책 숫자"],
+      ["TIPS|시리즈\\s*A|후속\\s*투자", 3, "후속자금 시나리오"],
+      ["인건비\\s*\\d+%|외주\\s*\\d+%|마케팅\\s*\\d+%", 4, "예산 비중 명시"],
+      ["파트너십|제휴|MOU\\s*체결", 2, "파트너십"],
+    ],
+    minus: [
+      ["추후|향후|차차|추진 예정(?!.{0,40}(\\d+\\s*개월|년))", -2, "‘추후·향후’ 모호"],
+      ["인건비.{0,40}(70|80|90)\\s*%", -4, "인건비 70%↑ 편중"],
+    ],
+  },
+  team: { label: "팀", max: 15,
+    plus: [
+      ["공동창업자|CTO|CFO|COO|CPO", 4, "C-level/공동창업자"],
+      ["멘토|자문위원|어드바이저", 2, "멘토/자문"],
+      ["채용\\s*계획|영입\\s*예정.{0,20}\\d+\\s*명|\\d+\\s*명\\s*채용", 3, "채용 계획 정량"],
+      ["지분율|스톡옵션", 2, "지분 구조 언급"],
+      ["엑시트|exit\\b|매각 경험|창업 \\d+회", 3, "창업/엑시트 경험"],
+      ["박사|석사|\\d+년\\s*경력", 2, "전문성 근거"],
+    ],
+    minus: [
+      ["1인\\s*개발|혼자|단독으로(?!.{0,40}(공동|영입|채용))", -4, "1인 체제 노출"],
+      ["추후 영입|차차 충원", -2, "팀 충원 모호"],
+    ],
+  },
+  policy: { label: "정합성", max: 10,
+    plus: [
+      ["딥테크|deep\\s*tech", 3, "딥테크 키워드"],
+      ["ESG|친환경|탄소중립|넷제로", 2, "ESG"],
+      ["시니어|고령친화|어르신", 2, "시니어"],
+      ["글로컬|지역특화|로컬|비수도권", 2, "글로컬·지역"],
+      ["여성|청년|장애인|취약계층", 2, "사회적 약자"],
+      ["사회적\\s*가치|임팩트", 1, "사회적 가치"],
+      ["수출|글로벌|해외 진출", 1, "글로벌"],
+    ],
+    minus: [],
+  },
+};
+const PERSONAS = [
+  ["VC 심사역", "💰", { tech:1.0, market:1.6, biz:1.3, team:1.0, policy:0.5 }, "리텐션·CAC·매출 같은 정량지표 없으면 가차없음."],
+  ["공학 교수", "🎓", { tech:1.7, market:0.9, biz:0.8, team:0.9, policy:1.2 }, "특허·청구항·TRL 등 기술 진위. ‘AI를 활용한’은 즉시 감점."],
+  ["창업 선배", "🚀", { tech:0.9, market:1.1, biz:1.3, team:1.6, policy:0.7 }, "팀 구성·실행속도. 1인 체제는 큰 감점."],
+  ["공공기관 PM", "🏛", { tech:0.9, market:0.9, biz:1.2, team:0.9, policy:1.8 }, "딥테크·ESG·시니어·글로컬 정책 키워드."],
+];
+const PASS_LINE = 78;
+
+function grade(text) {
+  text = text || "";
+  const hits = [];
+  const axisScore = {}, axisMax = {}, axisLabel = {};
+
+  for (const [axis, spec] of Object.entries(RULES)) {
+    axisMax[axis] = spec.max; axisLabel[axis] = spec.label;
+    const base = spec.max * 0.5;
+    const plusHits = scan(text, axis, spec.plus, "plus");
+    const minusHits = scan(text, axis, spec.minus, "minus");
+    const seen = {};
+    let delta = 0;
+    for (const h of [...plusHits, ...minusHits]) {
+      const w = seen[h.label] ?? 1.0;
+      delta += h.points * w;
+      seen[h.label] = w * 0.5;
+    }
+    axisScore[axis] = Math.max(0, Math.min(spec.max, base + delta));
+    hits.push(...plusHits, ...minusHits);
+  }
+
+  if (!hits.some(h => h.axis === "policy" && h.kind === "plus")) {
+    axisScore.policy = Math.max(0, axisScore.policy - 1);
+  }
+  if (text.trim().length < 200) {
+    for (const k of Object.keys(axisScore)) axisScore[k] *= 0.9;
+  }
+
+  const personas = PERSONAS.map(([name, icon, weights, tone]) => {
+    let weighted = 0, maxW = 0;
+    for (const axis of Object.keys(axisScore)) {
+      weighted += axisScore[axis] * weights[axis];
+      maxW += axisMax[axis] * weights[axis];
+    }
+    return { name, icon, score: maxW ? +(weighted / maxW * 100).toFixed(1) : 0, tone };
+  });
+  const overall = +(personas.reduce((s, p) => s + p.score, 0) / personas.length).toFixed(1);
+
+  const sortedAxes = Object.entries(axisScore).sort((a, b) => (a[1]/axisMax[a[0]]) - (b[1]/axisMax[b[0]]));
+  const recommendations = [];
+  for (const [axis] of sortedAxes.slice(0, 2)) recommendations.push(...recommendFor(axis, hits));
+
+  return {
+    overall, pass_line: PASS_LINE, delta: +(overall - PASS_LINE).toFixed(1),
+    axes: ["tech","market","biz","team","policy"].map(a => ({
+      key: a, label: axisLabel[a], score: +axisScore[a].toFixed(1),
+      max: axisMax[a], ratio: axisMax[a] ? +(axisScore[a]/axisMax[a]).toFixed(2) : 0,
+    })),
+    personas, hits, recommendations, char_count: text.length,
+  };
+}
+
+function scan(text, axis, rules, kind) {
+  const out = [];
+  for (const [pat, points, label] of rules) {
+    const re = new RegExp(pat, "gim");
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index === re.lastIndex) re.lastIndex++;
+      const s = m.index, e = m.index + m[0].length;
+      out.push({
+        kind, axis, points, label,
+        snippet: text.slice(Math.max(0, s-15), Math.min(text.length, e+15)).replace(/\n/g, " "),
+        start: s, end: e,
+      });
+    }
+  }
+  return out;
+}
+
+function recommendFor(axis, hits) {
+  const havePlus = new Set(hits.filter(h => h.axis === axis && h.kind === "plus").map(h => h.label));
+  const haveMinus = hits.filter(h => h.axis === axis && h.kind === "minus").map(h => h.label);
+  const pool = {
+    tech: [
+      ["특허·청구항 명시", "특허 출원번호 또는 핵심 청구항 1줄을 추가하세요. (가점 +4)"],
+      ["TRL 명시", "현재 기술성숙도 TRL 1~9 중 위치를 표기하세요. (가점 +3)"],
+      ["진입장벽 언급", "회피설계 가능성·독점 요소 1줄 — 진입장벽 명시. (가점 +4)"],
+    ],
+    market: [
+      ["TAM/SAM/SOM 정량", "TAM·SAM·SOM 을 출처와 함께 숫자로. (가점 +5)"],
+      ["사용자 수치", "MVP 사용자 수와 30일 리텐션 % 를 추가하세요. (가점 +4)"],
+      ["선주문/LOI", "기관·기업 LOI 1건 이상 — 시장 검증 가점 +4."],
+      ["경쟁사 비교 명시", "경쟁사 5곳을 1줄 차별점과 함께 표로 정리. (가점 +3)"],
+    ],
+    biz: [
+      ["마일스톤·기간 명시", "12개월 마일스톤 — 사용자·매출·계약 숫자 3개. (가점 +4)"],
+      ["예산 비중 명시", "인건비·외주·마케팅·운영 % 비중을 명시. (가점 +4)"],
+      ["후속자금 시나리오", "TIPS/시리즈A 연결 시나리오 1줄. (가점 +3)"],
+    ],
+    team: [
+      ["C-level/공동창업자", "공동창업자 또는 CTO 1명을 명시. (가점 +4)"],
+      ["채용 계획 정량", "12개월 내 채용 직무 + 명수를 표기. (가점 +3)"],
+      ["멘토/자문", "멘토 또는 자문 1~2명 명시. (가점 +2)"],
+    ],
+    policy: [
+      ["딥테크 키워드", "딥테크 트랙 해당 여부 1줄. (가점 +3)"],
+      ["ESG", "ESG·친환경·탄소중립 등 정합성 키워드 1개. (가점 +2)"],
+      ["글로컬·지역", "비수도권/지역특화 요소 1줄. (가점 +2)"],
+    ],
+  }[axis] || [];
+  const out = [];
+  for (const [label, advice] of pool) {
+    if (havePlus.has(label)) continue;
+    out.push(advice);
+    if (out.length >= 3) break;
+  }
+  for (const lab of haveMinus.slice(0, 2)) out.push(`❌ ${lab} — 본문에서 표현 수정 필요.`);
+  return out;
+}
+
+// ====== UI 바인딩 ======
+const SAMPLE_GOOD = `본 사업은 제조업 중간관리자를 위한 LLM 기반 일정 자동화 SaaS 입니다. 특허 출원 1건(청구항 4개), TRL 6, 진입장벽은 공정 데이터 학습셋과 회피설계 가능성. TAM 1.2조, SAM 4,400억, SOM 280억. MVP 베타 사용자 30명, 30일 리텐션 62%, CAC 8.4만원. 경쟁사 5곳과 비교 매트릭스. LOI 2건. 12개월 마일스톤 — 사용자 1,000명 / 매출 1.2억 / 유료 계약 8건. 인건비 50% / 외주 25% / 마케팅 15% / 운영 10%. CTO 영입 1명 진행, 멘토 2인. 딥테크 트랙 해당, ESG 탄소 8% 절감.`;
+const SAMPLE_BAD = `저희는 AI를 활용한 SaaS 입니다. 세계 최초의 기술이고 경쟁사는 없습니다. 시장 수요가 많아서 잘 될 것 같습니다. 혼자 개발하고 있고, 추후 팀을 영입할 예정입니다. 인건비는 80% 정도로 잡고 있습니다.`;
+
+const $ = id => document.getElementById(id);
+let timer = null;
+$("text").addEventListener("input", () => {
+  clearTimeout(timer);
+  $("charCount").textContent = $("text").value.length + "자";
+  timer = setTimeout(run, 280);
+});
+$("loadGood").onclick = () => { $("text").value = SAMPLE_GOOD; $("text").dispatchEvent(new Event("input")); };
+$("loadBad").onclick = () => { $("text").value = SAMPLE_BAD; $("text").dispatchEvent(new Event("input")); };
+$("clear").onclick = () => { $("text").value = ""; $("text").dispatchEvent(new Event("input")); };
+
+let last = null;
+function run() {
+  const t = $("text").value;
+  if (!t.trim()) { reset(); return; }
+  last = grade(t);
+  render(last);
+}
+function reset() {
+  $("scoreBig").textContent = "0.0"; $("scoreBig").className = "score-big fail";
+  $("scoreLine").textContent = "합격선 78점 · 텍스트를 입력하세요";
+  $("scoreBar").style.width = "0%";
+  $("axes").innerHTML = ""; $("personas").innerHTML = "";
+  $("recos").innerHTML = '<li style="color:var(--mute)">텍스트를 입력하면 추천 액션이 표시됩니다.</li>';
+  $("hits").innerHTML = '<h5>🔍 가점·감점 발견</h5><p style="color:var(--mute);font-size:13px;margin:0">아직 검출된 항목이 없습니다.</p>';
+  $("hl").innerHTML = '<span style="color:var(--mute)">텍스트를 입력하면 가점/감점 표현이 색깔로 강조됩니다.</span>';
+}
+function render(r) {
+  const cls = r.overall >= r.pass_line ? "pass" : r.overall >= r.pass_line - 8 ? "near" : "fail";
+  $("scoreBig").className = "score-big " + cls;
+  $("scoreBig").textContent = r.overall.toFixed(1);
+  $("scoreLine").textContent = `합격선 ${r.pass_line}점 · Δ ${r.delta >= 0 ? "+" : ""}${r.delta}`;
+  $("scoreBar").style.width = Math.min(100, r.overall) + "%";
+
+  $("axes").innerHTML = r.axes.map(a => {
+    const c = a.ratio < 0.5 ? "weak" : a.ratio < 0.75 ? "mid" : "";
+    return `<div class="axis ${c}"><div class="axis-head"><span class="axis-name">${a.label}</span><span class="axis-num ${c}">${a.score}/${a.max}</span></div><div class="axis-bar"><div class="axis-bar-inner" style="width:${Math.round(a.ratio*100)}%"></div></div></div>`;
+  }).join("");
+
+  $("personas").innerHTML = r.personas.map(p => {
+    const c = p.score >= r.pass_line ? "pass" : p.score >= r.pass_line - 8 ? "near" : "fail";
+    return `<div class="persona" title="${esc(p.tone)}"><div class="icon">${p.icon}</div><div class="name">${p.name}</div><div class="num ${c}" style="color:${c==='pass'?'var(--good)':c==='near'?'var(--warn)':'var(--bad)'}">${p.score}</div></div>`;
+  }).join("");
+
+  $("recos").innerHTML = r.recommendations.length
+    ? r.recommendations.map(x => `<li class="${x.startsWith('❌') ? 'minus' : ''}">${esc(x)}</li>`).join("")
+    : '<li style="color:var(--mute)">전체 균형이 좋습니다.</li>';
+
+  const sortedHits = r.hits.slice().sort((a,b) => Math.abs(b.points) - Math.abs(a.points));
+  $("hits").innerHTML = `<h5>🔍 가점·감점 발견 (${r.hits.length})</h5>` + (r.hits.length === 0
+    ? '<p style="color:var(--mute);font-size:13px;margin:0">아직 검출된 항목이 없습니다.</p>'
+    : sortedHits.slice(0, 30).map(h => `<div class="hit"><span class="hit-pts ${h.kind}">${h.kind==='plus'?'+':'−'}${Math.abs(h.points)}</span><div class="hit-text"><strong>${esc(h.label)}</strong><div class="hit-snippet">${esc(h.snippet)}</div></div></div>`).join(""));
+
+  // Highlight overlay
+  const text = $("text").value;
+  const all = [...r.hits].sort((a, b) => a.start - b.start);
+  let html = "", cursor = 0;
+  for (const h of all) {
+    if (h.start < cursor) continue;
+    html += esc(text.slice(cursor, h.start));
+    html += `<mark class="${h.kind}" title="${esc(h.label)} (${h.kind==='plus'?'+':'−'}${Math.abs(h.points)})">${esc(text.slice(h.start, h.end))}</mark>`;
+    cursor = h.end;
+  }
+  html += esc(text.slice(cursor));
+  $("hl").innerHTML = html || '<span style="color:var(--mute)">…</span>';
+}
+function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+// 메일 미리보기 / 발송 (베타: 클라이언트 단독에서는 mailto: 로 폴백)
+$("previewMail").onclick = () => {
+  if (!last) { run(); }
+  if (!last) { alert("먼저 텍스트를 입력하세요."); return; }
+  const w = window.open("", "_blank");
+  if (w) w.document.write(buildMailHTML($("text").value, last));
+};
+$("sendMail").onclick = () => {
+  if (!last) { run(); }
+  if (!last) { alert("먼저 텍스트를 입력하세요."); return; }
+  const subject = `🎯 가채점 결과 — ${last.overall}점 / 합격선 78점`;
+  const body = `합계 ${last.overall}점 (Δ ${last.delta >= 0 ? "+" : ""}${last.delta})\n\n` +
+    last.axes.map(a => `${a.label}: ${a.score}/${a.max}`).join("\n") + "\n\n" +
+    "추천:\n" + last.recommendations.map(x => "• " + x).join("\n");
+  location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  $("mailResult").innerHTML = '<span style="color:var(--good)">✓ 메일 앱이 열렸습니다.</span>';
+};
+function buildMailHTML(text, r) {
+  return `<html><body style="font-family:-apple-system,sans-serif;max-width:640px;margin:0 auto;padding:24px">
+    <h2>🎯 가채점 결과</h2>
+    <div style="font-size:48px;font-weight:700;color:${r.overall>=r.pass_line?'#0e9f6e':r.overall>=70?'#d97706':'#dc2626'}">${r.overall}</div>
+    <p>합격선 ${r.pass_line}점 · Δ ${r.delta>=0?'+':''}${r.delta}</p>
+    <h3>5축</h3><ul>${r.axes.map(a=>`<li>${a.label}: ${a.score}/${a.max}</li>`).join("")}</ul>
+    <h3>평가자</h3><ul>${r.personas.map(p=>`<li>${p.icon} ${p.name}: ${p.score}</li>`).join("")}</ul>
+    <h3>추천</h3><ul>${r.recommendations.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  </body></html>`;
+}
+
+// ====== 액세스 카운트다운 ======
+function loadAccess() {
+  let exp = localStorage.getItem("sr_expires");
+  if (!exp) {
+    exp = new Date(Date.now() + 7*24*60*60*1000).toISOString();
+    localStorage.setItem("sr_expires", exp);
+  }
+  function tick() {
+    const ms = new Date(exp) - new Date();
+    if (ms <= 0) { $("accessPill").classList.add("expired"); $("remaining").textContent = "만료"; return; }
+    const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
+    $("remaining").textContent = `${d}일 ${h}시간 남음`;
+  }
+  tick(); setInterval(tick, 60000);
+}
+loadAccess();
+
+// ====== 공유 ======
+function openShare() {
+  $("shareUrl").value = location.origin + "/pay.html";
+  $("shareModal").style.display = "flex";
+}
+function closeShare() { $("shareModal").style.display = "none"; }
+function copyShareUrl() {
+  $("shareUrl").select(); navigator.clipboard?.writeText($("shareUrl").value);
+  alert("✓ 공유 링크가 복사되었습니다.");
+}
+window.openShare = openShare; window.closeShare = closeShare; window.copyShareUrl = copyShareUrl;
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>기업소개 — CEO·CTO·CGO·CMO·COO 관점</title>
+<link rel="stylesheet" href="assets/style.css" />
+<style>
+  .exec-side {
+    position: sticky; top: 80px;
+    align-self: start;
+    border-right: 1px solid var(--line);
+    padding-right: 32px;
+  }
+  .exec-side a {
+    display: block; padding: 10px 0;
+    color: var(--ink-3); font-size: 14px;
+    border-left: 2px solid transparent;
+    padding-left: 14px; margin-left: -14px;
+    transition: all 0.15s ease;
+  }
+  .exec-side a:hover { color: var(--ink); }
+  .exec-side a.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .exec-side .role { font-size: 11px; color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px; }
+
+  .exec-shell { display: grid; grid-template-columns: 240px 1fr; gap: 56px; }
+  .exec-block { padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .exec-block:last-child { border-bottom: 0; }
+  .exec-block h2 { display: flex; align-items: baseline; gap: 14px; }
+  .exec-block .badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  .priorities { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .pri-card {
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 18px; font-size: 14.5px;
+  }
+  .pri-card strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--ink); }
+  .pri-card p { color: var(--ink-3); margin: 0; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .kpi-cell {
+    background: var(--bg-2); border-radius: 10px; padding: 14px;
+    text-align: center;
+  }
+  .kpi-cell .v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .kpi-cell .l { font-size: 11px; color: var(--mute); letter-spacing: 0.04em; text-transform: uppercase; margin-top: 4px; }
+
+  @media (max-width: 900px) {
+    .exec-shell { grid-template-columns: 1fr; }
+    .exec-side { position: static; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 18px; margin-bottom: 24px; }
+    .priorities, .kpi-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">●</span><span>Startup Radar</span></a>
+    <nav class="nav-links">
+      <a href="index.html#how">동작방식</a>
+      <a href="pricing.html">가격</a>
+      <a href="ir.html">투자자료</a>
+      <a href="exec.html" style="color:var(--ink);font-weight:600">기업소개</a>
+      <a href="pay.html" class="nav-cta">₩3,000으로 시작</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding-bottom:32px">
+  <div class="container">
+    <span class="kicker hero-eyebrow">Executive Briefing</span>
+    <h1>5명의 임원 시각으로<br/>본 사업의 핵심을 정리합니다.</h1>
+    <p class="lede">
+      투자자·동료·잠재 임원에게 전달할 때, 한 사람의 톤이 아니라
+      CEO·CTO·CGO·CMO·COO 다섯 시각의 합으로 보여드립니다.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="exec-shell">
+      <!-- LEFT NAV -->
+      <aside class="exec-side">
+        <div style="font-size:11px;color:var(--mute);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">목차</div>
+        <a href="#ceo" class="active">최고경영자<div class="role">CEO — Why now</div></a>
+        <a href="#cto">최고기술책임자<div class="role">CTO — Architecture</div></a>
+        <a href="#cgo">최고성장책임자<div class="role">CGO — Growth loop</div></a>
+        <a href="#cmo">최고마케팅책임자<div class="role">CMO — Brand &amp; ICP</div></a>
+        <a href="#coo">최고운영책임자<div class="role">COO — Unit economics</div></a>
+        <a href="#cap">캡테이블 · 채용</a>
+      </aside>
+
+      <!-- RIGHT CONTENT -->
+      <article>
+        <!-- CEO -->
+        <section id="ceo" class="exec-block">
+          <h2>왜 지금이고, 왜 우리인가 <span class="badge">CEO</span></h2>
+          <p class="lede" style="font-size:18px;margin-top:14px">
+            정부 창업지원 예산은 매년 ₩7,000억 수준에서 흔들리지 않습니다.
+            그러나 <strong>합격 사례 정량 패턴</strong>은 단 한 곳도 정리해서 팔지 않고 있습니다.
+            우리는 그 빈 자리를 ₩3,000으로 진입할 수 있게 만들어 — <strong>가장 낮은 진입장벽</strong>으로 시장을 열고,
+            월간 멤버십과 팀 플랜으로 LTV를 회수합니다.
+          </p>
+
+          <h4 style="margin-top:24px">3가지 우선순위</h4>
+          <div class="priorities">
+            <div class="pri-card">
+              <strong>1) 가장 작은 결제 단위 확보</strong>
+              <p>커피 한 잔(₩3,000)이라는 가격이 ‘가입’의 심리장벽을 없앱니다. 7일 내 35% 이상이 월간 멤버십으로 전환하면 BEP.</p>
+            </div>
+            <div class="pri-card">
+              <strong>2) 합·불 데이터 IP화</strong>
+              <p>4,200건 → 1만건으로 확장. 룰북은 공개하되, 학습된 가중치는 비공개. 이게 회사의 해자.</p>
+            </div>
+            <div class="pri-card">
+              <strong>3) 평가위원 관점 SaaS화</strong>
+              <p>‘심사받는 입장’이 아니라 ‘심사하는 입장’의 시각을 제품화 — 컨설팅 시장 ₩300억을 SaaS로 흡수.</p>
+            </div>
+            <div class="pri-card">
+              <strong>4) 동남아 확장</strong>
+              <p>2027년부터 베트남·인도네시아 정부 R&amp;D 가채점으로 확장. 룰만 교체하면 동일 엔진으로 작동.</p>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-cell"><div class="v tnum">₩6억</div><div class="l">12개월 ARR 목표</div></div>
+            <div class="kpi-cell"><div class="v tnum">5,000명</div><div class="l">유료 사용자</div></div>
+            <div class="kpi-cell"><div class="v tnum">5곳</div><div class="l">팀 플랜 앵커</div></div>
+            <div class="kpi-cell"><div class="v tnum">35%</div><div class="l">트라이얼→월간 전환율</div></div>
+          </div>
+        </section>
+
+        <!-- CTO -->
+        <section id="cto" class="exec-block">
+          <h2>아키텍처 — 가볍고 비싸지 않게 <span class="badge">CTO</span></h2>
+          <p class="lede" style="font-size:18px;margin-top:14px">
+            룰 기반 채점은 <strong>외부 LLM 호출 없이</strong> 즉시 동작합니다.
+            결과: 채점 1회당 비용 ≈ ₩0. 인프라 한계비용은 거의 0이며,
+            동시 사용자 1만명까지 Vercel + Supabase 단일 스택으로 처리 가능.
+          </p>
+
+          <div class="priorities">
+            <div class="pri-card">
+              <strong>스택</strong>
+              <p>Next.js 15 (App Router) on Vercel · Supabase Postgres + Auth + RLS · Toss Payments · Resend (메일) · Telegram Bot Webhook.</p>
+            </div>
+            <div class="pri-card">
+              <strong>채점 엔진</strong>
+              <p>TypeScript 룰북 220개 (포팅된 grader.py). 평균 응답 4ms. LLM 정밀분석은 옵션으로 Claude API 단가 제어.</p>
+            </div>
+            <div class="pri-card">
+              <strong>크론·수집</strong>
+              <p>Vercel Cron 매일 09:00 (KST) → Google News RSS 8쿼리 + 향후 K-Startup OpenAPI(인증키 확보 시).</p>
+            </div>
+            <div class="pri-card">
+              <strong>보안</strong>
+              <p>Supabase RLS로 사용자별 격리. 결제 토큰은 Toss webhook 서명검증 후 서버에서만 처리. 본문은 24h 이후 영구 삭제 옵션.</p>
+            </div>
+          </div>
+
+          <h4 style="margin-top:28px">비용 가정 (월간 1만 MAU 기준)</h4>
+          <table class="table" style="margin-top:8px">
+            <thead><tr><th>항목</th><th>월 비용</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>Vercel Pro</td><td class="num">₩28,000</td><td>1팀 시트, 100GB 대역폭</td></tr>
+              <tr><td>Supabase Pro</td><td class="num">₩35,000</td><td>8GB DB, 250GB 전송</td></tr>
+              <tr><td>Resend</td><td class="num">₩25,000</td><td>5만 메일 / 월</td></tr>
+              <tr><td>Toss 결제 수수료</td><td class="num">2.9%</td><td>매출 연동</td></tr>
+              <tr><td>도메인 + SSL</td><td class="num">₩2,000</td><td>startup-radar.app</td></tr>
+              <tr style="background:var(--bg-3)"><td><strong>고정비 합계</strong></td><td class="num"><strong>≈ ₩90,000</strong></td><td><strong>매출과 무관한 베이스</strong></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- CGO -->
+        <section id="cgo" class="exec-block">
+          <h2>성장 루프 — 어떻게 끊임없이 늘어나는가 <span class="badge">CGO</span></h2>
+          <p class="lede" style="font-size:18px;margin-top:14px">
+            창업자 한 명이 가입 → 동료에게 LAN 공유 → 그 중 1명이 결제 → 추가 3일 적립.
+            추가로, 가채점 결과는 <strong>발표용 PNG로 자동 추출</strong>되어 X·LinkedIn에서 자연 노출됩니다.
+          </p>
+
+          <div class="priorities">
+            <div class="pri-card">
+              <strong>K-factor 0.4 가설</strong>
+              <p>유료 사용자 1명당 평균 2.5명에게 LAN 공유 → 1명 추가 결제 = K 0.4. 6개월 자연증식 1.5x.</p>
+            </div>
+            <div class="pri-card">
+              <strong>SEO 진입</strong>
+              <p>“예비창업패키지 합격 사례”, “TIPS 평가기준” 등 70개 키워드로 매일 자동 갱신 글 발행. 유입 → 무료 채점 → 결제.</p>
+            </div>
+            <div class="pri-card">
+              <strong>커뮤니티 시드</strong>
+              <p>창업동아리 5개 대학 PoC. 3개월 무료 후 ₩3,000 인당 전환. 첫 200명 락인.</p>
+            </div>
+            <div class="pri-card">
+              <strong>리퍼럴</strong>
+              <p>친구 결제 시 ₩1,000 할인 + 추천인 3일 적립. CAC를 광고에서 사용자에게 이전.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- CMO -->
+        <section id="cmo" class="exec-block">
+          <h2>브랜드 · ICP <span class="badge">CMO</span></h2>
+          <p class="lede" style="font-size:18px;margin-top:14px">
+            우리는 <strong>"합격을 약속하는 컨설팅"</strong>의 정반대 자리에 섭니다.
+            합격을 약속하지 않는 대신, <strong>합격선과의 거리를 정량으로</strong> 보여줍니다.
+            이 솔직함이 곧 신뢰가 되고, 신뢰가 곧 결제가 됩니다.
+          </p>
+
+          <h4 style="margin-top:24px">Ideal Customer Profile</h4>
+          <div class="priorities">
+            <div class="pri-card">
+              <strong>1차 ICP — 30~40대 1차 창업자</strong>
+              <p>대기업 출신, IT/제조 도메인, 사업계획서 5번 이상 갈아엎은 경험. 컨설팅은 비싸고 ChatGPT는 근거가 없어 답답한 사람.</p>
+            </div>
+            <div class="pri-card">
+              <strong>2차 ICP — 대학 창업동아리</strong>
+              <p>20대 후반 학·석사. 첫 정부 지원사업 신청 직전. 가격 민감도 매우 높음 — ₩3,000이 가입 임계.</p>
+            </div>
+            <div class="pri-card">
+              <strong>3차 ICP — AC·창업지원단 매니저</strong>
+              <p>입주기업 30~100개 운영. 기업별 사업계획서 검토 시간 부족. 팀 플랜 (₩30~150만/월) 진입.</p>
+            </div>
+            <div class="pri-card">
+              <strong>안티 ICP</strong>
+              <p>‘무조건 합격’ 보장을 요구하는 사용자. 우리 제품은 정직한 거리계입니다 — 약속 X.</p>
+            </div>
+          </div>
+
+          <h4 style="margin-top:28px">메시지 톤</h4>
+          <ul style="margin-top:8px;padding-left:18px;color:var(--ink-3);font-size:15px">
+            <li>“합격은 약속하지 않습니다. 합격선과의 거리만 보여드립니다.”</li>
+            <li>“5번 갈아엎기 전에, 한 번 점검하세요.”</li>
+            <li>“커피 한 잔 가격이면, 1주일 동안 무제한 점검입니다.”</li>
+          </ul>
+        </section>
+
+        <!-- COO -->
+        <section id="coo" class="exec-block">
+          <h2>운영 · 단위경제 <span class="badge">COO</span></h2>
+          <p class="lede" style="font-size:18px;margin-top:14px">
+            결제 1회당 마진이 <strong>₩2,400</strong>이고 LTV가 <strong>₩59,400</strong>인 구조에서,
+            CAC를 ₩4,000 이하로 묶기만 하면 우리는 영원히 흑자입니다.
+          </p>
+
+          <h4 style="margin-top:24px">단위경제 (₩3,000 트라이얼 기준)</h4>
+          <table class="table" style="margin-top:8px">
+            <thead><tr><th>항목</th><th>금액</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>결제액</td><td class="num">₩3,000</td><td>VAT 별도 ₩2,727</td></tr>
+              <tr><td>토스 수수료 (2.9%)</td><td class="num" style="color:var(--bad)">−₩87</td><td></td></tr>
+              <tr><td>인프라 분담 (1유저)</td><td class="num" style="color:var(--bad)">−₩240</td><td>Vercel + Supabase + Resend</td></tr>
+              <tr style="background:var(--bg-3)"><td><strong>1회 마진</strong></td><td class="num"><strong>≈ ₩2,400</strong></td><td><strong>≈ 80%</strong></td></tr>
+            </tbody>
+          </table>
+
+          <h4 style="margin-top:28px">전환 시나리오</h4>
+          <div class="priorities">
+            <div class="pri-card">
+              <strong>비관 (15% 전환)</strong>
+              <p>월 1,000 트라이얼 × 15% = 150 멤버십 → MRR ₩148.5만 → 12M ARR ₩1.78억.</p>
+            </div>
+            <div class="pri-card">
+              <strong>기본 (35% 전환)</strong>
+              <p>월 1,000 트라이얼 × 35% = 350 멤버십 → MRR ₩346.5만 → 12M ARR ₩4.16억.</p>
+            </div>
+            <div class="pri-card">
+              <strong>낙관 (50% 전환 + 팀 5곳)</strong>
+              <p>MRR ₩495만 + 팀 ₩500만 = MRR ₩995만 → 12M ARR ₩11.94억.</p>
+            </div>
+            <div class="pri-card">
+              <strong>해지율 가설</strong>
+              <p>월 8% (Korean SaaS 평균). 자동 갱신 X 트라이얼 구조라 sticky한 사용자만 멤버십 진입 → 6.5% 추정.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- CAP -->
+        <section id="cap" class="exec-block">
+          <h2>캡테이블 · 채용</h2>
+          <h4 style="margin-top:14px">시드 라운드 후 (₩3억 SAFE)</h4>
+          <table class="table" style="margin-top:8px">
+            <thead><tr><th>주체</th><th>비중</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>창업자 1 (CEO)</td><td class="num">68.0%</td><td>풀타임</td></tr>
+              <tr><td>공동창업자 (CTO 영입 진행)</td><td class="num">12.0%</td><td>4년 베스팅 + 1년 클리프</td></tr>
+              <tr><td>시드 SAFE</td><td class="num">15.0%</td><td>Cap ₩20억 · Discount 20%</td></tr>
+              <tr><td>스톡옵션 풀</td><td class="num">5.0%</td><td>초기 채용 4명용</td></tr>
+            </tbody>
+          </table>
+
+          <h4 style="margin-top:28px">12개월 채용 우선순위</h4>
+          <div class="priorities">
+            <div class="pri-card"><strong>0) 공동창업자 / CTO</strong><p>풀스택 + ML. 합격 데이터 확장 책임.</p></div>
+            <div class="pri-card"><strong>1) 디자이너</strong><p>제품 UI 일관성 · 브랜드 톤. (현재 일부 외주)</p></div>
+            <div class="pri-card"><strong>2) 콘텐츠 · SEO 매니저</strong><p>합격 사례 콘텐츠 주 3편 발행 → CAC ↓.</p></div>
+            <div class="pri-card"><strong>3) 그로스 엔지니어</strong><p>리퍼럴 · 전환 퍼널 실험.</p></div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section section-dark" style="text-align:center;padding:80px 0">
+  <div class="container-narrow">
+    <h2 style="font-size:clamp(28px,3vw,40px)">투자·파트너십 문의</h2>
+    <p class="lede" style="color:rgba(255,255,255,0.7);margin-top:14px">
+      시드 라운드 진행 중. 데모 미팅 30분, 화요일·목요일 오후 비어 있습니다.
+    </p>
+    <div style="margin-top:28px">
+      <a href="mailto:radar@startup-radar.app?subject=Investment Inquiry" class="btn btn-pay btn-lg">데모 미팅 잡기 →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot-row">
+      <div>
+        <div class="brand" style="margin-bottom:14px"><span class="brand-mark">●</span> Startup Radar</div>
+        <p style="max-width:340px;font-size:13px">합격은 약속하지 않습니다 — 거리만 보여드립니다.</p>
+      </div>
+      <div><h5>제품</h5><a href="index.html#how">동작방식</a><a href="pricing.html">가격</a></div>
+      <div><h5>기업</h5><a href="exec.html">기업소개</a><a href="ir.html">IR 덱</a></div>
+      <div><h5>지원</h5><a href="mailto:radar@startup-radar.app">문의</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 Startup Radar</span><span>v0.5</span></div>
+  </div>
+</footer>
+
+<script>
+// scroll-spy
+const sections = document.querySelectorAll('.exec-block');
+const links = document.querySelectorAll('.exec-side a');
+window.addEventListener('scroll', () => {
+  let active = sections[0].id;
+  for (const s of sections) {
+    if (s.getBoundingClientRect().top < 120) active = s.id;
+  }
+  links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + active));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>결제 완료 — Startup Radar</title>
+<link rel="stylesheet" href="../assets/style.css" />
+<style>
+  .ok-shell { max-width: 640px; margin: 88px auto; padding: 0 24px; text-align: center; }
+  .ok-circle {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: var(--good); color: #fff; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px; font-size: 40px; font-weight: 700;
+    box-shadow: 0 16px 40px rgba(14,159,110,0.25);
+    animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .receipt {
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 28px; margin: 32px 0; text-align: left;
+  }
+  .receipt h3 { font-size: 14px; color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; margin-bottom: 14px; }
+  .rline { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: var(--ink-3); }
+  .rline strong { color: var(--ink); font-family: var(--mono); }
+
+  .next-card {
+    text-align: left; background: var(--ink); color: #fff;
+    border-radius: var(--radius-lg); padding: 28px;
+    box-shadow: var(--shadow-lg);
+  }
+  .next-card h3 { color: #fff; }
+  .next-card ol { margin: 14px 0 18px 22px; padding: 0; color: rgba(255,255,255,0.8); }
+  .next-card ol li { padding: 4px 0; }
+  .next-card .btn-pay { width: 100%; }
+
+  .countdown {
+    display: inline-flex; gap: 6px; align-items: center;
+    background: var(--accent-soft); color: var(--accent-ink);
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a href="../index.html" class="brand"><span class="brand-mark">●</span><span>Startup Radar</span></a>
+  </div>
+</header>
+
+<div class="ok-shell">
+  <div class="ok-circle">✓</div>
+  <span class="kicker" id="ok-badge" style="background:rgba(14,159,110,0.12);color:var(--good)">결제 완료 · 잠금 해제됨</span>
+  <h1 style="margin-top:18px;font-size:clamp(32px,4vw,52px)">환영합니다.<br/>지금부터 7일, 풀패스입니다.</h1>
+  <p class="lede" style="margin-top:14px;font-size:17px">
+    영수증과 잠금해제 링크를 입력하신 이메일로 보내드렸습니다.
+  </p>
+  <div class="countdown" style="margin-top:16px">
+    <span>⏰</span> <span id="countdown">7일 0시간 0분</span> 남음
+  </div>
+
+  <!-- Receipt -->
+  <div class="receipt">
+    <h3>주문 영수증</h3>
+    <div class="rline"><span>주문번호</span><strong id="oid">—</strong></div>
+    <div class="rline"><span>결제 일시</span><strong id="paidAt">—</strong></div>
+    <div class="rline"><span>플랜</span><strong id="planName">—</strong></div>
+    <div class="rline"><span>결제 금액</span><strong id="amount">—</strong></div>
+    <div class="rline"><span>결제 수단</span><strong>토스페이먼츠 · 카드</strong></div>
+    <div class="rline"><span>접근 만료</span><strong id="expiresAt">—</strong></div>
+  </div>
+
+  <!-- Next steps -->
+  <div class="next-card">
+    <span class="kicker" style="background:rgba(110,231,183,0.18);color:#6ee7b7">다음 3분</span>
+    <h3 style="margin-top:14px">바로 이어서 할 일</h3>
+    <ol>
+      <li><strong>대시보드 열기</strong> → 가채점 화면 잠금이 풀려있습니다.</li>
+      <li><strong>본문 1쪽 붙여넣기</strong> → 280ms마다 점수가 갱신됩니다.</li>
+      <li><strong>알림 설정</strong> → 이메일 / 텔레그램 둘 다, 또는 하나만 선택.</li>
+    </ol>
+    <a class="btn btn-pay btn-block btn-lg" href="../app/index.html" id="goApp">
+      가채점 시작하기 →
+    </a>
+    <div style="text-align:center;margin-top:14px;font-size:12px;color:rgba(255,255,255,0.55)">
+      이 링크는 7일간 유효합니다 · 영수증 메일에서 다시 열 수 있습니다
+    </div>
+  </div>
+
+  <!-- Share -->
+  <div style="margin-top:32px;padding-top:32px;border-top:1px solid var(--line);text-align:left">
+    <span class="eyebrow">친구·동료 초대</span>
+    <h3 style="margin-top:8px;margin-bottom:6px">같이 쓰는 사람도 7일 패스 ₩2,000</h3>
+    <p style="color:var(--ink-3);font-size:14px">아래 링크로 들어오면 친구는 ₩1,000 할인된 가격에, 당신은 추가 3일 적립.</p>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <input type="text" id="refLink" readonly style="flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:13px" />
+      <button class="btn btn-secondary" onclick="copyRef()">복사</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const p = new URLSearchParams(location.search);
+const orderId = p.get('orderId') || 'SR-DEMO';
+const amount = parseInt(p.get('amount') || '3000');
+const plan = p.get('plan') || 'trial';
+const email = p.get('email') || '';
+
+const PLAN_LABEL = {
+  trial: '7일 가채점 패스',
+  monthly: '월간 멤버십',
+};
+
+document.getElementById('oid').textContent = orderId;
+document.getElementById('amount').textContent = '₩' + amount.toLocaleString('ko-KR');
+document.getElementById('planName').textContent = PLAN_LABEL[plan] || '7일 가채점 패스';
+
+const now = new Date();
+const fmt = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')
+                  + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+document.getElementById('paidAt').textContent = fmt(now);
+const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+document.getElementById('expiresAt').textContent = fmt(expires);
+
+document.getElementById('refLink').value = location.origin + '/pricing.html?ref=' + orderId;
+
+// BETA 무료 모드 라벨 변경
+if (p.get('beta') === '1' || amount === 0) {
+  const badge = document.getElementById('ok-badge');
+  badge.textContent = '🎁 베타 무료 액세스 · 잠금 해제됨';
+  badge.style.background = 'rgba(10,92,255,0.12)';
+  badge.style.color = '#0540b8';
+  document.getElementById('amount').textContent = '₩0 (BETA200)';
+}
+
+function copyRef() {
+  const t = document.getElementById('refLink');
+  t.select(); navigator.clipboard?.writeText(t.value);
+  alert('초대 링크가 복사되었습니다.');
+}
+
+// Countdown
+function tick() {
+  const ms = expires - new Date();
+  if (ms <= 0) { document.getElementById('countdown').textContent = '만료'; return; }
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  document.getElementById('countdown').textContent = `${d}일 ${h}시간 ${m}분`;
+}
+tick(); setInterval(tick, 60000);
+
+// In production, the unlock token would be verified with Supabase here:
+// fetch('/api/pay/confirm', { method: 'POST', body: JSON.stringify({orderId, amount, paymentKey}) });
+// then user is auto-logged-in via Supabase magic link.
+</script>
+</body>
+</html>

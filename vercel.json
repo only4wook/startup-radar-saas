@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/start", "destination": "/pay.html", "permanent": false },
+    { "source": "/deck", "destination": "/ir.html", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/grade",        "destination": "/api/grade.js" },
+    { "source": "/api/grade-email",  "destination": "/api/grade-email.js" },
+    { "source": "/api/pay/checkout", "destination": "/api/pay-checkout.js" },
+    { "source": "/api/pay/confirm",  "destination": "/api/pay-confirm.js" },
+    { "source": "/api/pay/webhook",  "destination": "/api/pay-webhook.js" },
+    { "source": "/api/cron/daily",   "destination": "/api/cron-daily.js" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

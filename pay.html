@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>결제 — Startup Radar</title>
+<link rel="stylesheet" href="assets/style.css" />
+<style>
+  .pay-shell { max-width: 980px; margin: 56px auto; padding: 0 24px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start; }
+  .pay-card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow); }
+  .pay-card h2 { margin-bottom: 6px; }
+  .pay-card .help { color: var(--mute); font-size: 14px; margin-bottom: 24px; }
+
+  .pay-summary { background: var(--ink); color: #fff; border-radius: var(--radius-lg); padding: 28px; position: sticky; top: 88px; }
+  .pay-summary h3 { color: #fff; font-size: 18px; margin-bottom: 16px; }
+  .pay-line { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; color: rgba(255,255,255,0.75); }
+  .pay-line.total { border-top: 1px solid rgba(255,255,255,0.18); padding-top: 16px; margin-top: 8px; color: #fff; font-size: 16px; font-weight: 600; }
+  .pay-line.total .amt { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+  .field label { font-size: 12px; color: var(--mute); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .field input, .field select {
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 15px; color: var(--ink); background: var(--bg);
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,92,255,0.10); }
+
+  .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
+  .method {
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px;
+    text-align: center; cursor: pointer; transition: all 0.15s ease;
+  }
+  .method:hover { border-color: var(--ink-3); }
+  .method.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  .method .icon { font-size: 22px; margin-bottom: 4px; }
+  .method .name { font-size: 13px; }
+
+  .terms { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--mute); margin: 16px 0 8px; }
+  .terms input { margin-top: 2px; }
+
+  .secure-note {
+    margin-top: 24px; padding: 14px 16px; background: var(--bg-2);
+    border-radius: var(--radius-sm); font-size: 12px; color: var(--ink-3);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .secure-note .lock { font-size: 16px; }
+
+  /* Loading + success */
+  .pay-status {
+    display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.94);
+    z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+  }
+  .pay-status.show { display: flex; }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 800px) {
+    .pay-shell { grid-template-columns: 1fr; }
+    .pay-summary { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a href="index.html" class="brand"><span class="brand-mark">●</span><span>Startup Radar</span></a>
+    <nav class="nav-links">
+      <a href="index.html">홈</a>
+      <a href="pricing.html">가격</a>
+    </nav>
+  </div>
+</header>
+
+<div class="pay-shell">
+  <!-- LEFT: Form -->
+  <div class="pay-card">
+    <span class="kicker hero-eyebrow" style="margin-bottom:14px">결제 정보</span>
+    <h2 id="planTitle">7일 가채점 패스</h2>
+    <p class="help" id="planHelp">7일 동안 가채점·매일 알림 무제한. 자동 갱신은 없습니다.</p>
+
+    <div class="field">
+      <label>이메일 (영수증 + 잠금해제 링크)</label>
+      <input type="email" id="email" placeholder="only4wook@gmail.com" />
+    </div>
+
+    <div class="field">
+      <label>이름</label>
+      <input type="text" id="name" placeholder="김대욱" />
+    </div>
+
+    <label style="font-size:12px;color:var(--mute);font-weight:600;letter-spacing:0.04em;text-transform:uppercase;display:block;margin-bottom:8px">결제 방식</label>
+    <div class="methods">
+      <div class="method active" data-method="card">
+        <div class="icon">💳</div>
+        <div class="name">카드</div>
+      </div>
+      <div class="method" data-method="kakao">
+        <div class="icon">🟡</div>
+        <div class="name">카카오페이</div>
+      </div>
+      <div class="method" data-method="naver">
+        <div class="icon">🟢</div>
+        <div class="name">네이버페이</div>
+      </div>
+    </div>
+
+    <div class="terms">
+      <input type="checkbox" id="agree" checked />
+      <label for="agree" style="font-size:12px;cursor:pointer">
+        이용약관 · 개인정보처리방침 · 결제대행 위탁(토스페이먼츠)에 동의합니다.
+      </label>
+    </div>
+
+    <button class="btn btn-pay btn-block btn-lg" id="payBtn" style="margin-top:8px">
+      <span id="payAmt">₩3,000</span> 결제하고 잠금해제 →
+    </button>
+
+    <!-- BETA: 토스 가맹점 등록 전까지 무료 테스트 통과 -->
+    <div id="freeBox" style="margin-top:14px;padding:14px 16px;border:1px dashed var(--accent);background:var(--accent-soft);border-radius:var(--radius-sm);display:flex;gap:12px;align-items:center">
+      <span style="font-size:22px">🎁</span>
+      <div style="flex:1;font-size:13px;color:var(--accent-ink)">
+        <strong style="display:block;margin-bottom:2px">베타 무료 액세스</strong>
+        결제 시스템 연동 전까지 첫 200명에게 7일 풀패스를 무료로 드립니다. 코드: <code class="code-inline" style="background:#fff">BETA200</code>
+      </div>
+      <button type="button" class="btn btn-sm" id="freeBtn" style="background:var(--accent);color:#fff">무료로 통과 →</button>
+    </div>
+
+    <div class="secure-note">
+      <span class="lock">🔒</span>
+      <div>
+        <strong>토스페이먼츠 보안 결제</strong><br/>
+        카드번호는 저희 서버에 도달하지 않습니다. PCI DSS Level 1 인증 게이트웨이로 직접 전달됩니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Summary -->
+  <div class="pay-summary">
+    <h3>주문 요약</h3>
+    <div class="pay-line"><span id="lineLabel">7일 가채점 패스</span><span id="lineAmt">₩3,000</span></div>
+    <div class="pay-line"><span>결제 횟수</span><span>1회 · 자동갱신 X</span></div>
+    <div class="pay-line"><span>접근 가능 기간</span><span>7일 (168시간)</span></div>
+    <div class="pay-line"><span>VAT (포함)</span><span>₩273</span></div>
+    <div class="pay-line total"><span>합계</span><span class="amt tnum" id="totalAmt">₩3,000</span></div>
+
+    <div style="margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.15);font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6">
+      ✓ 가채점 무제한 (5축 × 4명)<br/>
+      ✓ 매일 09시 신규 공고 알림<br/>
+      ✓ 이메일 + 텔레그램 채널<br/>
+      ✓ 채점 결과 메일 발송<br/>
+      ✓ LAN 공유 (와이파이 동료까지)
+    </div>
+  </div>
+</div>
+
+<!-- 결제 진행 중 / 성공 모달 -->
+<div class="pay-status" id="payStatus">
+  <div class="spinner" id="spin"></div>
+  <h3 id="statusText">토스페이먼츠로 이동 중…</h3>
+  <p class="muted" style="font-size:13px" id="statusSub">카드번호 입력은 토스페이먼츠 화면에서 진행됩니다.</p>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const plan = params.get('plan') || 'trial';
+const PLANS = {
+  trial:   { title: '7일 가채점 패스', help: '7일 동안 가채점·매일 알림 무제한. 자동 갱신은 없습니다.', amount: 3000, label: '7일 풀패스' },
+  monthly: { title: '월간 멤버십',     help: '매월 자동 결제. 언제든 해지 가능. 첫 달 ₩4,900.',          amount: 4900, label: '월간 멤버십 (첫 달)' },
+};
+const cur = PLANS[plan] || PLANS.trial;
+document.getElementById('planTitle').textContent = cur.title;
+document.getElementById('planHelp').textContent = cur.help;
+document.getElementById('lineLabel').textContent = cur.label;
+const amtFmt = '₩' + cur.amount.toLocaleString('ko-KR');
+document.getElementById('lineAmt').textContent = amtFmt;
+document.getElementById('totalAmt').textContent = amtFmt;
+document.getElementById('payAmt').textContent = amtFmt;
+
+document.querySelectorAll('.method').forEach(m => m.addEventListener('click', () => {
+  document.querySelectorAll('.method').forEach(x => x.classList.remove('active'));
+  m.classList.add('active');
+}));
+
+// 무료 테스트 통과 (BETA — 토스 가맹점 등록 전까지)
+document.getElementById('freeBtn').addEventListener('click', () => {
+  const email = document.getElementById('email').value.trim();
+  if (!email) { alert('이메일을 먼저 입력해주세요.'); return; }
+  if (!document.getElementById('agree').checked) { alert('이용약관에 동의해주세요.'); return; }
+  const orderId = 'BETA-' + Date.now().toString(36).toUpperCase();
+  location.href = `pay/success.html?orderId=${orderId}&amount=0&plan=${plan}&email=${encodeURIComponent(email)}&beta=1`;
+});
+
+document.getElementById('payBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const name = document.getElementById('name').value.trim();
+  if (!email) { alert('이메일을 입력해주세요. 영수증과 잠금해제 링크를 보내드립니다.'); return; }
+  if (!document.getElementById('agree').checked) { alert('이용약관에 동의해주세요.'); return; }
+
+  // === 실제 운영 ===
+  // 1. POST /api/pay/checkout  → 토스페이먼츠 결제창 호출 토큰 발급 (server-side)
+  // 2. window.tossPayments(client_key).requestPayment(method, {...})
+  // 3. 토스 success_url 로 리다이렉트 → /pay/success.html?paymentKey=...&orderId=...&amount=3000
+  // 4. /api/pay/confirm  → 토스 confirm API + Supabase subscriptions.status='active'
+  //
+  // === 데모 모드 (현재) ===
+  const status = document.getElementById('payStatus');
+  status.classList.add('show');
+  document.getElementById('statusText').textContent = '토스페이먼츠로 이동 중…';
+  setTimeout(() => {
+    document.getElementById('statusText').textContent = '결제 처리 중…';
+  }, 1100);
+  setTimeout(() => {
+    const orderId = 'SR-' + Date.now().toString(36).toUpperCase();
+    const url = `pay/success.html?orderId=${orderId}&amount=${cur.amount}&plan=${plan}&email=${encodeURIComponent(email)}`;
+    location.href = url;
+  }, 2400);
+});
+</script>
+</body>
+</html>
