@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2분 스피치 — Startup Radar</title>
+<link rel="stylesheet" href="assets/deck.css" />
+<style>
+  /* === 2분 스피치 전용 보정 === */
+
+  /* 상단 토탈 타이머 */
+  .total-timer {
+    position: fixed; top: 24px; left: 24px; z-index: 110;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: ui-monospace, SF Mono, Menlo, monospace;
+    font-size: 13px; font-weight: 600;
+    color: rgba(255,255,255,0.85);
+  }
+  .total-timer.over { color: #fca5a5; background: rgba(220,38,38,0.18); }
+  .total-timer .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #6b7280; transition: background 0.2s;
+  }
+  .total-timer.running .dot { background: #6ee7b7; box-shadow: 0 0 12px #6ee7b7; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  /* 슬라이드 하단 진행바 — 이번 슬라이드 시간 안내 */
+  .slide-progress {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 3px;
+    background: rgba(255,255,255,0.06); z-index: 100;
+  }
+  .slide-progress-inner {
+    height: 100%;
+    background: linear-gradient(90deg, #6ee7b7, #0a5cff);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* 발표자 노트 — P 키로 토글 */
+  .notes {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.92);
+    border-top: 2px solid #6ee7b7;
+    padding: 18px 32px 24px;
+    color: #f3f4f6;
+    z-index: 105;
+    transform: translateY(100%);
+    transition: transform 0.25s ease;
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+  .notes.open { transform: translateY(0); }
+  .notes-head {
+    display: flex; gap: 14px; align-items: baseline; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .notes-head h4 { color: #6ee7b7; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; }
+  .notes-head .timing { color: rgba(255,255,255,0.55); font-family: ui-monospace, monospace; font-size: 12px; }
+  .notes-body { font-size: 16px; line-height: 1.65; }
+  .notes-body strong { color: #fff; }
+  .notes-body .pause { color: #fbbf24; font-weight: 700; }
+  .notes-tip {
+    margin-top: 10px; padding: 8px 12px;
+    background: rgba(110,231,183,0.10);
+    border-left: 3px solid #6ee7b7;
+    font-size: 13px; color: rgba(255,255,255,0.75);
+    border-radius: 4px;
+  }
+
+  /* 슬라이드 컨텐츠 정렬 보정 */
+  .slide { padding: 100px 96px 64px; }
+  .slide-light { background: #fafafa; color: #0a0a0a; }
+  .slide-cover { background: radial-gradient(ellipse at top left, #163a8a 0%, #0a0a0a 60%); }
+  .slide-accent { background: linear-gradient(135deg, #0a5cff 0%, #07b9b1 100%); color: #fff; }
+
+  /* 카운트다운 인트로 (시작 전) */
+  .pre-start {
+    position: fixed; inset: 0; z-index: 200;
+    background: #0a0a0a; color: #fff;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  }
+  .pre-start.hide { display: none; }
+  .pre-start h1 { font-size: 64px; }
+  .pre-start p { color: rgba(255,255,255,0.65); font-size: 16px; }
+  .pre-start .keys { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+  .pre-start kbd {
+    background: rgba(255,255,255,0.10); padding: 6px 10px; border-radius: 6px;
+    font-family: ui-monospace, monospace; font-size: 13px; color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .pre-start .start-btn {
+    margin-top: 24px; padding: 14px 28px;
+    background: #6ee7b7; color: #0a0a0a; font-weight: 700;
+    border: 0; border-radius: 999px; font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* 큰 숫자 강조 */
+  .hero-stat {
+    font-size: clamp(120px, 16vw, 240px); font-weight: 700;
+    letter-spacing: -0.05em; line-height: 0.85;
+    background: linear-gradient(135deg, #6ee7b7 0%, #0a5cff 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-stat-suffix { font-size: 32px; color: rgba(255,255,255,0.55); margin-left: 8px; -webkit-text-fill-color: rgba(255,255,255,0.55); }
+  .stat-caption { font-size: 24px; color: rgba(255,255,255,0.78); margin-top: 16px; max-width: 720px; line-height: 1.4; }
+
+  /* 표 */
+  .compare-table {
+    width: 100%; border-collapse: collapse; font-size: 18px; margin-top: 32px;
+  }
+  .compare-table td, .compare-table th {
+    padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.10);
+    text-align: left;
+  }
+  .compare-table th { color: rgba(255,255,255,0.45); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+  .compare-table tr.us { background: linear-gradient(90deg, rgba(110,231,183,0.10), transparent); }
+  .compare-table tr.us td { color: #6ee7b7; font-weight: 700; }
+
+  /* 룰 칩 */
+  .rules-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-top: 32px;
+  }
+  .rule-chip {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 18px;
+  }
+  .rule-chip.minus { border-color: rgba(248,113,113,0.30); }
+  .rule-chip.plus { border-color: rgba(110,231,183,0.30); }
+  .rule-chip .pts { font-family: ui-monospace, monospace; font-weight: 700; }
+  .rule-chip.minus .pts { color: #fca5a5; }
+  .rule-chip.plus .pts { color: #6ee7b7; }
+
+  /* 5축 + 4명 */
+  .axis-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    margin-top: 28px;
+  }
+  .axis-strip > div {
+    background: rgba(255,255,255,0.05); padding: 18px 14px;
+    border-radius: 12px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+  .axis-strip .v { font-size: 32px; font-weight: 700; }
+  .axis-strip .l { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  .persona-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin-top: 18px;
+  }
+  .persona-strip > div {
+    background: rgba(255,255,255,0.05); padding: 16px;
+    border-radius: 12px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+  .persona-strip .ic { font-size: 28px; }
+  .persona-strip .nm { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+  /* 데모 비교 */
+  .demo-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+  .demo-card {
+    border: 1px solid; border-radius: 16px; padding: 28px;
+  }
+  .demo-card.bad { border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.05); }
+  .demo-card.good { border-color: rgba(110,231,183,0.4); background: rgba(110,231,183,0.05); }
+  .demo-score { font-size: 64px; font-weight: 700; letter-spacing: -0.03em; }
+  .demo-card.bad .demo-score { color: #fca5a5; }
+  .demo-card.good .demo-score { color: #6ee7b7; }
+  .demo-card mark.bad-mark { background: rgba(248,113,113,0.30); color: #fff; padding: 1px 4px; border-radius: 3px; }
+  .demo-card mark.good-mark { background: rgba(110,231,183,0.30); color: #fff; padding: 1px 4px; border-radius: 3px; }
+  .demo-text { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.85); margin-top: 12px; font-family: ui-monospace, monospace; }
+
+  /* 가격 3단 */
+  .price-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 32px; }
+  .price-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px; padding: 24px;
+  }
+  .price-card.featured {
+    background: linear-gradient(180deg, rgba(110,231,183,0.18), rgba(110,231,183,0.02));
+    border-color: rgba(110,231,183,0.5);
+  }
+  .price-card .label { font-size: 12px; color: #6ee7b7; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .price-card .num { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 4px; }
+  .price-card .sub { font-size: 13px; color: rgba(255,255,255,0.6); }
+
+  /* 트랙션 3숫자 */
+  .traction-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .traction-card {
+    text-align: center; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 32px 20px;
+  }
+  .traction-num {
+    font-size: 64px; font-weight: 700; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #6ee7b7, #0a5cff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .traction-label { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 12px; }
+
+  /* 클로징 */
+  .closing { text-align: center; }
+  .closing .ask {
+    font-size: 36px; font-weight: 600; margin: 18px 0;
+    color: #6ee7b7;
+  }
+  .closing blockquote {
+    font-family: ui-serif, Georgia, serif;
+    font-size: clamp(28px, 3.4vw, 44px);
+    font-weight: 500; line-height: 1.3;
+    margin: 32px auto 0; max-width: 760px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 토탈 타이머 -->
+<div class="total-timer" id="timer">
+  <span class="dot"></span>
+  <span id="timerText">0:00 / 2:00</span>
+  <span style="color:rgba(255,255,255,0.4);font-size:11px;margin-left:6px" id="autoState">⏸ paused</span>
+</div>
+
+<!-- 슬라이드 진행바 -->
+<div class="slide-progress"><div class="slide-progress-inner" id="slideProg"></div></div>
+
+<!-- 시작 전 인트로 -->
+<div class="pre-start" id="preStart">
+  <span style="font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:#6ee7b7;font-weight:700">2-Minute Pitch</span>
+  <h1 style="margin:0">Startup Radar</h1>
+  <p>스페이스바를 누르면 자동 진행이 시작됩니다 (2분).</p>
+  <div class="keys">
+    <kbd>SPACE</kbd> 시작 / 다음 슬라이드
+    <kbd>← →</kbd> 수동 이동
+    <kbd>P</kbd> 발표자 노트
+    <kbd>R</kbd> 처음으로
+    <kbd>T</kbd> 자동진행 토글
+  </div>
+  <button class="start-btn" id="startBtn">▶ 자동진행으로 시작 (2:00)</button>
+  <p style="margin-top:12px"><a href="#" id="manualStart" style="color:rgba(255,255,255,0.5);text-decoration:underline;font-size:13px">수동으로만 진행하기</a></p>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. HOOK · 0:00–0:12 (12초) -->
+  <section class="slide active slide-cover"
+           data-slide="1" data-dur="12"
+           data-notes="안녕하세요, **Startup Radar** 의 김대욱입니다. <span class='pause'>⏸</span> 매년 정부 창업·R&D 지원에 **12만 명**이 신청합니다. <span class='pause'>⏸</span> 그 중 **90%가 떨어지는데**, 더 놀라운 건 떨어진 분들 중 **94%는 ‘왜 떨어졌는지’ 영원히 모릅니다.**">
+    <div class="slide-inner" style="text-align:left">
+      <span class="eyebrow">2-Minute Pitch · 0:00</span>
+      <div class="hero-stat">12만<span class="hero-stat-suffix">명/년</span></div>
+      <div class="stat-caption">정부 창업·R&amp;D 지원 신청자 — 그 중 <strong style="color:#fca5a5">90%가 탈락</strong>, <strong style="color:#fca5a5">94%는 ‘왜’를 모릅니다.</strong></div>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEM · 0:12–0:27 (15초) -->
+  <section class="slide slide-dark"
+           data-slide="2" data-dur="15"
+           data-notes="왜 모를까요? <span class='pause'>⏸</span> **평가서가 공개되지 않기 때문**입니다. <span class='pause'>⏸</span> 대안은 셋. <strong>컨설팅은 회당 30~80만원</strong>, **ChatGPT는 근거가 모호**, **동아리 멘토링은 주관적**. <span class='pause'>⏸</span> ‘객관적이고 빠르고 싼’ 자리가 비어 있습니다.">
+    <div class="slide-inner">
+      <span class="eyebrow">0:12 · 문제</span>
+      <h2>‘객관적이고 빠르고 싼’<br/>자리가 비어 있습니다.</h2>
+      <table class="compare-table">
+        <thead><tr><th>옵션</th><th>가격</th><th>속도</th><th>근거</th></tr></thead>
+        <tbody>
+          <tr><td>사업계획서 컨설팅</td><td>₩30~80만/회</td><td>3~7일</td><td style="color:#fca5a5">×</td></tr>
+          <tr><td>ChatGPT / Gemini</td><td>₩0~30,000</td><td>즉시</td><td style="color:#fbbf24">근거 모호</td></tr>
+          <tr><td>동아리 멘토링</td><td>무료</td><td>주 1회</td><td style="color:#fbbf24">주관적</td></tr>
+          <tr class="us"><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. INSIGHT · 0:27–0:47 (20초) -->
+  <section class="slide slide-accent"
+           data-slide="3" data-dur="20"
+           data-notes="저희는 지난 10년치 합·불 사례 **4,200건**을 정량 분석했습니다. <span class='pause'>⏸</span> 합격은 마법이 아니라 **반복되는 표현 패턴**이었습니다. <span class='pause'>⏸</span> ‘AI를 활용한’ 한 줄은 **−3점**. ‘경쟁사 없음’은 **−5점**. 반대로 ‘TAM/SAM/SOM 정량’은 **+5점**, ‘CTO 영입 중’은 **+4점**. <span class='pause'>⏸</span> **합·불의 차이는 룰북에 있습니다.**">
+    <div class="slide-inner">
+      <span class="eyebrow" style="color:rgba(255,255,255,0.85)">0:27 · 통찰</span>
+      <h2>합격은 마법이 아닙니다.<br/>10년치 데이터에 패턴이 있습니다.</h2>
+      <div class="rules-grid">
+        <div class="rule-chip minus"><span>“AI를 활용한”</span><span class="pts">−3</span></div>
+        <div class="rule-chip plus"><span>“TAM/SAM/SOM 정량”</span><span class="pts">+5</span></div>
+        <div class="rule-chip minus"><span>“경쟁사 없음”</span><span class="pts">−5</span></div>
+        <div class="rule-chip plus"><span>“CTO 영입 중”</span><span class="pts">+4</span></div>
+        <div class="rule-chip minus"><span>“혼자 개발” / “1인”</span><span class="pts">−4</span></div>
+        <div class="rule-chip plus"><span>“특허·청구항 명시”</span><span class="pts">+4</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SOLUTION · 0:47–1:07 (20초) -->
+  <section class="slide slide-dark"
+           data-slide="4" data-dur="20"
+           data-notes="**Startup Radar** 는 그 룰북을 **5개 평가축 × 4명 가상 평가위원**으로 SaaS화 했습니다. <span class='pause'>⏸</span> 기술성·시장성·사업화·팀·정합성 5축. VC, 교수, 선배, PM 4명이 각자 다른 가중치로 채점합니다. <span class='pause'>⏸</span> **결과는 280밀리초.** 외부 LLM 호출 없이.">
+    <div class="slide-inner">
+      <span class="eyebrow">0:47 · 해법</span>
+      <h2>5축 × 4명 = <span style="color:#6ee7b7">280ms</span></h2>
+      <p style="margin-top:8px;color:rgba(255,255,255,0.7)">외부 LLM 호출 없이, 룰 기반으로 즉시 채점합니다.</p>
+
+      <div class="axis-strip">
+        <div><div class="v">25</div><div class="l">기술성</div></div>
+        <div><div class="v">30</div><div class="l">시장성</div></div>
+        <div><div class="v">20</div><div class="l">사업화</div></div>
+        <div><div class="v">15</div><div class="l">팀</div></div>
+        <div><div class="v">10</div><div class="l">정합성</div></div>
+      </div>
+
+      <div class="persona-strip">
+        <div><div class="ic">💰</div><div class="nm">VC 심사역</div></div>
+        <div><div class="ic">🎓</div><div class="nm">공학 교수</div></div>
+        <div><div class="ic">🚀</div><div class="nm">창업 선배</div></div>
+        <div><div class="ic">🏛</div><div class="nm">공공 PM</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DEMO · 1:07–1:27 (20초) -->
+  <section class="slide slide-light"
+           data-slide="5" data-dur="20"
+           data-notes="동일 룰북, 동일 5축. <span class='pause'>⏸</span> ‘AI를 활용한, 세계 최초, 경쟁사 없음, 혼자 개발’ — 함정 샘플은 **29.8점**. <span class='pause'>⏸</span> ‘특허, TAM, MVP 사용자, CTO 영입, 딥테크 트랙’ — 합격 샘플은 **98.5점**. <span class='pause'>⏸</span> **사용자가 본인 점수를 즉시 보고 즉시 고칠 수 있습니다.**">
+    <div class="slide-inner">
+      <span class="eyebrow">1:07 · 데모</span>
+      <h2 style="color:#0a0a0a">사용자가 본인 점수를<br/>즉시 보고 즉시 고칩니다.</h2>
+      <div class="demo-split">
+        <div class="demo-card bad" style="background:#fef2f2;border-color:#fecaca">
+          <div class="demo-score" style="color:#dc2626">29.8</div>
+          <div style="font-size:14px;color:#991b1b;font-weight:600">함정 샘플</div>
+          <div class="demo-text" style="color:#374151">
+            저희는 <mark style="background:#fee2e2;color:#991b1b">AI를 활용한</mark> SaaS입니다.
+            <mark style="background:#fee2e2;color:#991b1b">세계 최초</mark>이고
+            <mark style="background:#fee2e2;color:#991b1b">경쟁사는 없습니다</mark>.
+            <mark style="background:#fee2e2;color:#991b1b">혼자 개발하고</mark> 있고
+            <mark style="background:#fee2e2;color:#991b1b">잘 될 것</mark> 같습니다.
+          </div>
+        </div>
+        <div class="demo-card good" style="background:#ecfdf5;border-color:#a7f3d0">
+          <div class="demo-score" style="color:#059669">98.5</div>
+          <div style="font-size:14px;color:#065f46;font-weight:600">합격 샘플</div>
+          <div class="demo-text" style="color:#065f46">
+            <mark style="background:#d1fae5;color:#065f46">특허 출원 1건</mark>,
+            <mark style="background:#d1fae5;color:#065f46">TAM 1.2조</mark>,
+            <mark style="background:#d1fae5;color:#065f46">MVP 사용자 30명</mark>,
+            <mark style="background:#d1fae5;color:#065f46">CTO 영입 진행</mark>,
+            <mark style="background:#d1fae5;color:#065f46">딥테크 트랙</mark>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. BM · 1:27–1:47 (20초) -->
+  <section class="slide slide-dark"
+           data-slide="6" data-dur="20"
+           data-notes="가격은 단일하게 **트라이얼 ₩3,000, 월간 ₩9,900**. <span class='pause'>⏸</span> 컨설팅 시장의 **1/100 가격**으로 진입장벽을 없애고, 월간 멤버십과 팀 플랜으로 LTV를 회수합니다. <span class='pause'>⏸</span> 트라이얼 마진 80%, **LTV/CAC = 14.8** 구조입니다.">
+    <div class="slide-inner">
+      <span class="eyebrow">1:27 · 비즈니스 모델</span>
+      <h2>커피 한 잔 가격 →<br/>월간 멤버십 → 팀 플랜</h2>
+      <div class="price-3">
+        <div class="price-card">
+          <div class="label">트라이얼</div>
+          <div class="num">₩3,000</div>
+          <div class="sub">7일 풀패스 · 진입장벽 최소</div>
+          <div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,0.55)">마진 80% · CAC ₩4,000 가정</div>
+        </div>
+        <div class="price-card featured">
+          <div class="label">월간 멤버십 ⭐</div>
+          <div class="num">₩9,900<span style="font-size:18px;color:rgba(255,255,255,0.55)">/월</span></div>
+          <div class="sub">정기 IR 라운드 준비팀 핵심</div>
+          <div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,0.65)">LTV ₩59,400 · LTV/CAC 14.8</div>
+        </div>
+        <div class="price-card">
+          <div class="label">팀 플랜</div>
+          <div class="num" style="font-size:32px">맞춤</div>
+          <div class="sub">AC·창업지원단·대학 SI</div>
+          <div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,0.55)">앵커 5곳 → MRR ₩500만</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. TRACTION · 1:47–1:55 (8초) -->
+  <section class="slide slide-dark"
+           data-slide="7" data-dur="8"
+           data-notes="베타 첫 주에 **42명** 모객, 가채점 누적 **1,287회**, 친구에게 추천 의사 **NPS +62**. <span class='pause'>⏸</span> 작은 결제 단위가 만든 진입 곡선입니다.">
+    <div class="slide-inner">
+      <span class="eyebrow">1:47 · 트랙션</span>
+      <h2>첫 주 — 작은 결제가<br/>만든 진입 곡선.</h2>
+      <div class="traction-3">
+        <div class="traction-card"><div class="traction-num">42</div><div class="traction-label">베타 사용자 (1주차)</div></div>
+        <div class="traction-card"><div class="traction-num">1,287</div><div class="traction-label">가채점 누적 횟수</div></div>
+        <div class="traction-card"><div class="traction-num">+62</div><div class="traction-label">NPS · 추천 의사 71%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ASK · 1:55–2:00 (5초) -->
+  <section class="slide slide-cover"
+           data-slide="8" data-dur="5"
+           data-notes="**₩3억 시드 라운드** 진행 중입니다. 18개월 런웨이로 **12개월 ARR ₩6억**까지. <span class='pause'>⏸</span> **합격은 약속하지 않습니다 — 거리만 보여드립니다. 그게 가장 정직하고, 가장 효과적이라고 믿습니다. 감사합니다.**">
+    <div class="slide-inner closing">
+      <span class="eyebrow">1:55 · Ask</span>
+      <div class="ask">₩3억 시드 · 12개월 ARR ₩6억</div>
+      <blockquote>
+        “합격은 약속하지 않습니다.<br/>합격선과의 거리만 보여드립니다.”
+      </blockquote>
+      <div style="margin-top:36px;font-size:14px;color:rgba(255,255,255,0.55)">
+        Startup Radar · only4wook@gmail.com · startup-radar-saas.vercel.app
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- 발표자 노트 -->
+<div class="notes" id="notes">
+  <div class="notes-head">
+    <h4>발표자 노트 — <span id="notesSlide">1</span> / 8</h4>
+    <span class="timing" id="notesTiming">0:00 → 0:12 (12초)</span>
+  </div>
+  <div class="notes-body" id="notesBody">…</div>
+  <div class="notes-tip">
+    💡 <strong>P</strong> 키로 노트 토글 · <strong>SPACE</strong> 다음 슬라이드 · <strong>T</strong> 자동진행 ON/OFF · <strong>R</strong> 처음으로
+  </div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const TOTAL_SEC = 120;
+let cur = 1;
+let auto = false;
+let elapsed = 0;            // 누적 초
+let slideElapsed = 0;       // 현재 슬라이드 안에서의 초
+let tickInt = null;
+
+function go(n, opts = {}) {
+  if (n < 1) n = 1; if (n > slides.length) n = slides.length;
+  cur = n;
+  slideElapsed = 0;
+  slides.forEach((s, i) => s.classList.toggle('active', i + 1 === cur));
+  updateNotes();
+  if (opts.resetTimer) elapsed = 0;
+  paint();
+}
+
+function paint() {
+  const m = Math.floor(elapsed / 60), s = elapsed % 60;
+  document.getElementById('timerText').textContent =
+    `${m}:${s.toString().padStart(2,'0')} / 2:00`;
+  const t = document.getElementById('timer');
+  t.classList.toggle('over', elapsed > TOTAL_SEC);
+  t.classList.toggle('running', auto);
+  document.getElementById('autoState').textContent = auto ? '▶ auto' : '⏸ paused';
+
+  const dur = parseInt(slides[cur-1].dataset.dur || '15');
+  document.getElementById('slideProg').style.width = Math.min(100, (slideElapsed / dur) * 100) + '%';
+}
+
+function tick() {
+  if (!auto) return;
+  elapsed += 1;
+  slideElapsed += 1;
+  const dur = parseInt(slides[cur-1].dataset.dur || '15');
+  if (slideElapsed >= dur && cur < slides.length) {
+    go(cur + 1);
+  }
+  paint();
+}
+
+function updateNotes() {
+  const sl = slides[cur-1];
+  document.getElementById('notesSlide').textContent = cur;
+  const cumStart = [...slides].slice(0, cur-1).reduce((a, s) => a + parseInt(s.dataset.dur || '15'), 0);
+  const dur = parseInt(sl.dataset.dur || '15');
+  const cumEnd = cumStart + dur;
+  const fmt = sec => `${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+  document.getElementById('notesTiming').textContent = `${fmt(cumStart)} → ${fmt(cumEnd)} (${dur}초)`;
+  document.getElementById('notesBody').innerHTML = sl.dataset.notes || '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    if (document.getElementById('preStart').classList.contains('hide')) go(cur + 1);
+    else startAuto();
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault(); go(cur - 1);
+  } else if (e.key === 'p' || e.key === 'P') {
+    document.getElementById('notes').classList.toggle('open');
+  } else if (e.key === 'r' || e.key === 'R') {
+    auto = false; go(1, {resetTimer: true}); paint();
+  } else if (e.key === 't' || e.key === 'T') {
+    auto = !auto; paint();
+  } else if (e.key === 'Escape') {
+    auto = false; paint();
+  }
+});
+
+// touch swipe
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+});
+
+function startAuto() {
+  document.getElementById('preStart').classList.add('hide');
+  auto = true;
+  if (!tickInt) tickInt = setInterval(tick, 1000);
+  paint();
+}
+function startManual() {
+  document.getElementById('preStart').classList.add('hide');
+  auto = false;
+  if (!tickInt) tickInt = setInterval(tick, 1000);
+  paint();
+}
+
+document.getElementById('startBtn').addEventListener('click', startAuto);
+document.getElementById('manualStart').addEventListener('click', e => { e.preventDefault(); startManual(); });
+
+updateNotes(); paint();
+</script>
+</body>
+</html>
